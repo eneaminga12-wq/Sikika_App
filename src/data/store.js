@@ -1,104 +1,40 @@
 const STORE_KEY = "sikika.demo.store.v1";
 const SESSION_KEY = "sikika.demo.session.v1";
-
-export const DEMO_ACCOUNTS = [
-  {
-    id: "patient-amina",
-    role: "patient",
-    name: "Amina Juma",
-    email: "patient@sikika.demo",
-    password: "demo",
-    title: "Patient",
-  },
-  {
-    id: "clinician-neema",
-    role: "clinician",
-    name: "Dr. Neema Okello",
-    email: "clinician@sikika.demo",
-    password: "demo",
-    title: "Healthcare professional",
-  },
-];
-
-const seedConversations = [
-  {
-    id: "demo-conv-1",
-    demo: true,
-    patientId: "patient-amina",
-    patientName: "Amina Juma",
-    clinicianName: "Dr. Neema Okello",
-    createdAt: "2026-12-16T09:20:00.000Z",
-    status: "replied",
-    source: "demonstration",
-    messages: [
-      {
-        id: "demo-msg-1",
-        role: "patient",
-        text: "Nina maumivu.",
-        textEn: "I am in pain.",
-        source: "demonstration",
-        createdAt: "2026-12-16T09:20:00.000Z",
-      },
-      {
-        id: "demo-msg-2",
-        role: "clinician",
-        text: "Please sit down. I will check where it hurts.",
-        source: "demonstration",
-        createdAt: "2026-12-16T09:22:00.000Z",
-      },
-    ],
-  },
-  {
-    id: "demo-conv-2",
-    demo: true,
-    patientId: "patient-amina",
-    patientName: "Amina Juma",
-    clinicianName: "Dr. Neema Okello",
-    createdAt: "2026-12-17T14:05:00.000Z",
-    status: "awaiting",
-    source: "demonstration",
-    messages: [
-      {
-        id: "demo-msg-3",
-        role: "patient",
-        text: "Nahitaji dawa.",
-        textEn: "I need medicine.",
-        source: "demonstration",
-        createdAt: "2026-12-17T14:05:00.000Z",
-      },
-    ],
-  },
-];
+const REMOVED_DEMO_EMAILS = new Set(["patient@sikika.demo", "clinician@sikika.demo"]);
+const REMOVED_DEMO_IDS = new Set(["patient-amina", "clinician-neema", "demo-conv-1", "demo-conv-2"]);
 
 function defaultStore() {
   return {
-    accounts: DEMO_ACCOUNTS.map((account) => ({ ...account })),
-    conversations: seedConversations.map((item) => ({
-      ...item,
-      messages: item.messages.map((message) => ({ ...message })),
-    })),
-    profiles: {
-      "patient-amina": {
-        name: "Amina Juma",
-        email: "patient@sikika.demo",
-        preferredLanguage: "en",
-        communicationNotes: "Prefers written replies as well as speech.",
-        largeText: false,
-      },
-      "clinician-neema": {
-        name: "Dr. Neema Okello",
-        email: "clinician@sikika.demo",
-        preferredLanguage: "en",
-        communicationNotes: "Demo clinician profile for the competition presentation.",
-        largeText: false,
-      },
-    },
+    accounts: [],
+    conversations: [],
+    profiles: {},
     settings: {
       lang: "en",
       fontSize: "default",
       highContrast: false,
       notifications: true,
     },
+  };
+}
+
+function cleanStore(store) {
+  const accounts = (store.accounts || []).filter(
+    (account) => !REMOVED_DEMO_EMAILS.has(String(account.email || "").toLowerCase()) && !REMOVED_DEMO_IDS.has(account.id),
+  );
+  const ids = new Set(accounts.map((account) => account.id));
+  const profiles = {};
+  for (const [id, profile] of Object.entries(store.profiles || {})) {
+    if (ids.has(id)) profiles[id] = profile;
+  }
+  const conversations = (store.conversations || []).filter(
+    (item) => !REMOVED_DEMO_IDS.has(item.id) && ids.has(item.patientId),
+  );
+  return {
+    ...defaultStore(),
+    ...store,
+    accounts,
+    profiles,
+    conversations,
   };
 }
 
@@ -110,7 +46,9 @@ export function loadStore() {
       localStorage.setItem(STORE_KEY, JSON.stringify(fresh));
       return fresh;
     }
-    return { ...defaultStore(), ...JSON.parse(raw) };
+    const cleaned = cleanStore({ ...defaultStore(), ...JSON.parse(raw) });
+    localStorage.setItem(STORE_KEY, JSON.stringify(cleaned));
+    return cleaned;
   } catch {
     return defaultStore();
   }
@@ -123,7 +61,13 @@ export function saveStore(store) {
 
 export function loadSession() {
   try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!session) return null;
+    if (REMOVED_DEMO_IDS.has(session.id) || REMOVED_DEMO_EMAILS.has(String(session.email || "").toLowerCase())) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return session;
   } catch {
     return null;
   }

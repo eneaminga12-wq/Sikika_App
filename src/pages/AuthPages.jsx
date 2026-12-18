@@ -31,8 +31,8 @@ export function Login() {
   const { user, ready, login, register } = useSession();
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState("patient@sikika.demo");
-  const [password, setPassword] = useState("demo");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [registerForm, setRegisterForm] = useState({
@@ -132,37 +132,23 @@ export function Login() {
           </form>
         ) : (
           <>
-        <div className="mt-4 space-y-2">
-          <Notice tone="demo">Patient demo: patient@sikika.demo / demo</Notice>
-          <Notice tone="demo">Clinician demo: clinician@sikika.demo / demo</Notice>
-        </div>
         <form className="mt-5 space-y-4" onSubmit={onSubmit}>
           <Field label="Email">
-            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="username" />
+            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="username" placeholder="Enter your email" />
           </Field>
           <Field label="Password">
-            <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" />
+            <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" placeholder="Enter your password" />
           </Field>
           {error && <Notice tone="warn">{error}</Notice>}
           <Button type="submit" disabled={loading} className="w-full">
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" disabled={loading} onClick={() => { setEmail("patient@sikika.demo"); setPassword("demo"); signIn("patient@sikika.demo", "demo"); }}>
-            Demo login as patient
-          </Button>
-          <Button type="button" variant="secondary" disabled={loading} onClick={() => { setEmail("clinician@sikika.demo"); setPassword("demo"); signIn("clinician@sikika.demo", "demo"); }}>
-            Demo login as clinician
-          </Button>
-        </div>
         <p className="mt-4 text-sm">
           <Link className="font-semibold text-brand" to="/forgot-password">Forgot password</Link>
         </p>
         <p className="mt-2 text-sm text-slate-600">
-          New here? <Link className="font-semibold text-brand" to="/register/patient">Patient registration</Link>
-          {" · "}
-          <Link className="font-semibold text-brand" to="/register/clinician">Clinician registration</Link>
+          New here? <Link className="font-semibold text-brand" to="/register/patient">Create an account</Link>
         </p>
           </>
         )}
@@ -194,7 +180,7 @@ export function Register({ role }) {
         <h1 className="text-2xl font-bold text-navy">
           {role === "clinician" ? "Healthcare professional registration" : "Patient registration"}
         </h1>
-        <Notice tone="warn">Use a fictional identity. The account is saved in this browser.</Notice>
+        <p className="mt-2 text-sm text-slate-600">Create your account, then sign in to open SIKIKA.</p>
         <form className="mt-4 space-y-4" onSubmit={onSubmit}>
           <Field label="Full name">
             <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
@@ -216,7 +202,7 @@ export function Register({ role }) {
             </select>
           </Field>
           {error && <Notice tone="warn">{error}</Notice>}
-          <Button type="submit" className="w-full">Create demo account</Button>
+          <Button type="submit" className="w-full">Create account</Button>
         </form>
         <p className="mt-4 text-sm text-slate-600">
           Already have an account? <Link className="font-semibold text-brand" to="/login">Login</Link>
@@ -248,7 +234,7 @@ export function ForgotPassword() {
         {done && (
           <div className="mt-4">
             <Notice tone="warn">
-              This screen does not send email. Sign in with a demo account, or register a fictional account in this browser.
+              This screen does not send email. Sign in with your account, or create a new one.
             </Notice>
           </div>
         )}

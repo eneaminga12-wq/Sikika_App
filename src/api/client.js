@@ -61,7 +61,7 @@ export async function loginRequest({ email, password }) {
     (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.password === password,
   );
   if (!account) {
-    const error = new Error("Email or password is not recognised in this demo.");
+    const error = new Error("Email or password is not recognised.");
     error.code = "invalid_login";
     throw error;
   }
@@ -72,7 +72,7 @@ export async function registerRequest(payload) {
   const store = loadStore();
   const email = payload.email.trim().toLowerCase();
   if (store.accounts.some((item) => item.email.toLowerCase() === email)) {
-    const error = new Error("That email is already used in this browser demo.");
+    const error = new Error("That email is already used.");
     error.code = "duplicate";
     throw error;
   }

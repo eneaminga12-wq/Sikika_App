@@ -31,21 +31,14 @@ The browser demo works without a backend. If you later connect a FastAPI service
 
 A translation response such as `{"recognized_text":"Hello Doctor","confidence":0.92,"status":"success"}` is shown only when that service returns it. Until then, confidence is not displayed.
 
-## Demo accounts
+## Accounts
 
-Fictional identities, stored in this browser:
+Open the app and create an account, then sign in with that email and password. Choose Patient or Healthcare professional during registration. Accounts stay in this browser.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Patient, Amina Juma | `patient@sikika.demo` | `demo` |
-| Clinician, Dr. Neema Okello | `clinician@sikika.demo` | `demo` |
+## How to use
 
-On the login page, use **Demo login as patient** or **Demo login as clinician**.
-
-## How to demonstrate
-
-1. Open the landing page and choose **Start Translating**.
-2. Sign in with the patient demo account.
+1. Open the login page and register, or sign in if you already have an account.
+2. After a patient signs in, open the overview.
 3. Open **AI Translator** and choose **Start Camera**. Allow the camera.
 4. Hold one clinic sign for about one second. The message appears and can be spoken.
 5. Confirm the message to save it in this browser.
@@ -76,7 +69,7 @@ The emergency sign shows an on-screen alert. It does not place a call. A single 
 
 ## What is demonstration-only
 
-- Demo login accounts, patient profile, and conversation history
+- Accounts, profiles, and conversation history stored in this browser
 - Sample translations on the translator page
 - Manual typed messages
 - Clinician replies stored in this browser
