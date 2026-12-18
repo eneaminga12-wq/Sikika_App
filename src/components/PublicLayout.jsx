@@ -5,9 +5,6 @@ import { Logo, Button } from "./ui.jsx";
 
 const links = [
   ["/", "Home"],
-  ["/#how", "How It Works"],
-  ["/#features", "Features"],
-  ["/#about", "About Us"],
 ];
 
 export default function PublicLayout() {

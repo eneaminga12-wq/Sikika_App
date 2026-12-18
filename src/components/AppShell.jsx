@@ -35,7 +35,7 @@ const clinicianLinks = [
 ];
 
 export default function AppShell() {
-  const { user, logout, conversations, settings, updateSettings } = useSession();
+  const { user, logout, conversations } = useSession();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -84,8 +84,8 @@ export default function AppShell() {
         Logout
       </button>
       <div className="mt-auto rounded-2xl bg-white/10 px-3 py-3 text-sky-50">
-        <p className="text-sm font-semibold">Inclusive healthcare</p>
-        <p className="mt-1 text-xs leading-5 text-sky-100">Communication support for clinic visits.</p>
+        <p className="text-sm font-semibold">Inclusive Healthcare</p>
+        <p className="mt-1 text-xs leading-5 text-sky-100">for a Healthier Tanzania</p>
       </div>
     </nav>
   );
@@ -112,12 +112,6 @@ export default function AppShell() {
               className="w-full rounded-full border border-slate-200 bg-[#f7fafc] py-2 pl-9 pr-3 text-sm outline-none focus:border-brand"
             />
           </form>
-          <button
-            className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-brand md:inline"
-            onClick={() => updateSettings({ lang: settings.lang === "sw" ? "en" : "sw" })}
-          >
-            {settings.lang === "sw" ? "English" : "Kiswahili"}
-          </button>
           <button
             aria-label="Open conversations"
             className="relative rounded-full p-2 text-navy hover:bg-mist"
