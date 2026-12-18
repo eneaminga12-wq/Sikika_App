@@ -1,0 +1,161 @@
+export const STRINGS = {
+  sw: {
+    appName: "SIKIKA",
+    tagline: "Kila ishara ina sauti.",
+    subtitle: "Msaidizi wa mawasiliano ya afya — onyesho la pitch",
+    demoBadge: "Onyesho tu · si kwa matumizi ya kliniki",
+    honest:
+      "Mfumo huu unatambua ishara chache tu za mkono. Si tafsiri kamili ya lugha ya alama. Haitumiki hospitalini kama kifaa cha matibabu.",
+    privacy: "Kamera inachakatwa kwenye kifaa hiki. Hakuna picha zinazotumwa kwenye seva.",
+    language: "Lugha",
+    kiswahili: "Kiswahili",
+    english: "English",
+    cameraTitle: "Kamera ya mgonjwa",
+    cameraHint: "Weka mkono mmoja mbele ya kamera. Shikilia ishara kwa takriban sekunde moja.",
+    startCamera: "Washa kamera",
+    stopCamera: "Zima kamera",
+    cameraOff: "Kamera imezimwa",
+    cameraDenied: "Ruhusa ya kamera imekataliwa. Ruhusu kamera kwenye kivinjari, kisha jaribu tena.",
+    cameraMissing: "Hakuna kamera iliyopatikana kwenye kifaa hiki. Tambuzi haiwezi kufanya kazi bila kamera hai.",
+    cameraError: "Kamera haikuweza kufunguliwa.",
+    loadingModel: "Inapakia utambuzi wa mkono kwenye kifaa…",
+    modelReady: "Utambuzi uko tayari",
+    modelError: "Utambuzi wa mkono haukuweza kupakiwa.",
+    waitingHand: "Inasubiri mkono…",
+    holdToSend: "Shikilia ishara ili kutuma",
+    detected: "Ishara inayoonekana",
+    none: "Hakuna",
+    conversation: "Mazungumzo",
+    emptyChat: "Ishara itakapotambuliwa, ujumbe utaonekana hapa.",
+    patient: "Mgonjwa",
+    doctor: "Daktari",
+    doctorReply: "Jibu la daktari",
+    doctorPlaceholder: "Andika jibu…",
+    send: "Tuma",
+    speakAgain: "Sema tena",
+    lastSpoken: "Ujumbe wa mwisho uliosemwa",
+    signsTitle: "Ishara zinazofanya kazi",
+    howTo: "Jinsi ya kufanya",
+    holdHint: "Shikilia takriban sekunde 1",
+    helpName: "Msaada",
+    helpHow: "Fungua kiganja. Nyoosha vidole vinne na kidole gumba. Kiganja kielekee kamera.",
+    helpMessage: "Nahitaji msaada.",
+    painName: "Maumivu",
+    painHow: "Fumba ngumi. Elekeza upande wa vidole vilivyokunjwa kwenye kamera, si tu nyuma ya mkono.",
+    painMessage: "Nina maumivu.",
+    emergencyName: "Dharura",
+    emergencyHow: "Nyoosha kidole cha shahada juu tu. Vidole vingine vikae vimekunjwa. Hii inaonyesha tahadhari tu — haitoi simu.",
+    emergencyMessage: "Dharura. Mgonjwa anahitaji msaada wa haraka.",
+    emergencyAlertTitle: "Tahadhari ya dharura",
+    emergencyAlertBody:
+      "Ishara ya dharura imetambuliwa. Hii ni onyesho tu. Programu haitoi simu wala kuwasiliana na mtu yeyote.",
+    dismissAlert: "Funga tahadhari",
+    scriptTitle: "Hati fupi ya onyesho",
+    scriptSteps: [
+      "Washa kamera. Eleza kuwa picha hazitumwi kwenye seva.",
+      "Onyesha kiganja wazi (msaada) na shikilia. Ujumbe unasemwa.",
+      "Daktari aandike jibu, kisha atume.",
+      "Fumba ngumi (maumivu) na shikilia.",
+      "Badilisha lugha kuwa English, kisha rudia ishara moja.",
+      "Nyoosha kidole kimoja juu (dharura). Tahadhari inaonekana; hakuna simu.",
+    ],
+    limitsTitle: "Mipaka ya onyesho",
+    limits: [
+      "Ishara tatu tu: msaada, maumivu, dharura.",
+      "Si lugha kamili ya alama, wala tafsiri ya sentensi.",
+      "Sauti ya Kiswahili inategemea sauti zilizopo kwenye kifaa.",
+      "Si kwa matumizi ya kliniki.",
+    ],
+    voiceNote: "Sauti inatumia Web Speech API ya kivinjari.",
+    footer: "Kila mtu ana haki ya kusikika.",
+  },
+  en: {
+    appName: "SIKIKA",
+    tagline: "Every sign has a voice.",
+    subtitle: "Healthcare communication assistant — pitch demo",
+    demoBadge: "Demo only · not for clinical use",
+    honest:
+      "This prototype recognizes a few hand shapes only. It is not full sign-language translation. It is not a clinical device.",
+    privacy: "The camera is processed on this device. No frames are sent to a server.",
+    language: "Language",
+    kiswahili: "Kiswahili",
+    english: "English",
+    cameraTitle: "Patient camera",
+    cameraHint: "Hold one hand in front of the camera. Keep the sign steady for about one second.",
+    startCamera: "Start camera",
+    stopCamera: "Stop camera",
+    cameraOff: "Camera is off",
+    cameraDenied: "Camera permission was denied. Allow the camera in the browser, then try again.",
+    cameraMissing: "No camera was found on this device. Live recognition needs a real camera.",
+    cameraError: "The camera could not be opened.",
+    loadingModel: "Loading on-device hand tracking…",
+    modelReady: "Recognizer ready",
+    modelError: "Hand tracking could not be loaded.",
+    waitingHand: "Waiting for a hand…",
+    holdToSend: "Hold the sign to send",
+    detected: "Visible sign",
+    none: "None",
+    conversation: "Conversation",
+    emptyChat: "When a sign is recognized, the message will appear here.",
+    patient: "Patient",
+    doctor: "Doctor",
+    doctorReply: "Doctor reply",
+    doctorPlaceholder: "Type a reply…",
+    send: "Send",
+    speakAgain: "Speak again",
+    lastSpoken: "Last spoken message",
+    signsTitle: "Working signs",
+    howTo: "How to make it",
+    holdHint: "Hold for about 1 second",
+    helpName: "Help",
+    helpHow: "Open your palm. Stretch out four fingers and the thumb. Face the palm toward the camera.",
+    helpMessage: "I need help.",
+    painName: "Pain",
+    painHow: "Make a closed fist. Face the curled fingers toward the camera, not only the back of the hand.",
+    painMessage: "I am in pain.",
+    emergencyName: "Emergency",
+    emergencyHow: "Point only the index finger up. Keep the other fingers curled. This shows an alert only — it does not place a call.",
+    emergencyMessage: "Emergency. The patient needs help now.",
+    emergencyAlertTitle: "Emergency alert",
+    emergencyAlertBody:
+      "The emergency sign was recognized. This is a demo alert only. The app does not place a call or contact anyone.",
+    dismissAlert: "Close alert",
+    scriptTitle: "Short demo script",
+    scriptSteps: [
+      "Start the camera. Say that frames stay on the device.",
+      "Show an open palm (help) and hold it. The message is spoken.",
+      "The doctor types a reply and sends it.",
+      "Make a closed fist (pain) and hold it.",
+      "Switch the language to Kiswahili, then repeat one sign.",
+      "Point one finger up (emergency). An alert appears; no call is placed.",
+    ],
+    limitsTitle: "Prototype limits",
+    limits: [
+      "Three signs only: help, pain, emergency.",
+      "Not full sign language, and not sentence translation.",
+      "Kiswahili speech depends on voices installed on the device.",
+      "Not for clinical use.",
+    ],
+    voiceNote: "Speech uses the browser Web Speech API.",
+    footer: "Everyone deserves to be heard.",
+  },
+};
+
+export function t(lang, key) {
+  const table = STRINGS[lang] || STRINGS.sw;
+  return table[key];
+}
+
+export function gestureCopy(lang, gestureId) {
+  const table = STRINGS[lang] || STRINGS.sw;
+  if (gestureId === "help") {
+    return { name: table.helpName, how: table.helpHow, message: table.helpMessage };
+  }
+  if (gestureId === "pain") {
+    return { name: table.painName, how: table.painHow, message: table.painMessage };
+  }
+  if (gestureId === "emergency") {
+    return { name: table.emergencyName, how: table.emergencyHow, message: table.emergencyMessage };
+  }
+  return { name: table.none, how: "", message: "" };
+}
