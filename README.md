@@ -45,7 +45,7 @@ Open the app and create an account, then sign in with that email and password. C
 6. Sign out, then sign in as the clinician. Open the incoming message, type a reply, speak it, and confirm it.
 7. Search and filter **My Conversations** or **Communication history**.
 
-Demonstration samples and manual typing are separate from the camera. A sample is labelled **Demonstration sample — not a camera result**.
+Sample messages and manual typing are separate from the camera. A sample is labelled **Sample message, not from the camera**.
 
 ## Working camera signs
 

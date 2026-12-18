@@ -26,7 +26,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-3xl font-bold text-navy">{user.role === "patient" ? "Patient profile" : "Profile"}</h1>
-      <Notice tone="demo">Fictional demonstration identity. Do not enter real patient information.</Notice>
+      <Notice>Your name and communication preferences stay in this browser.</Notice>
       <Card>
         <form className="space-y-4" onSubmit={onSubmit}>
           <Field label="Name">

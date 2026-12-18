@@ -95,7 +95,7 @@ export default function PatientDashboard() {
             </h2>
             <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${online ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-600"}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-white" : "bg-slate-400"}`} />
-              {online ? "Online" : "Offline"}
+              {online ? "Camera on" : "Camera off"}
             </span>
           </div>
 
@@ -120,7 +120,7 @@ export default function PatientDashboard() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button onClick={recognition.startCamera} disabled={online || recognition.modelState !== "ready"}>
-                  <Camera size={16} /> Start Camera
+                  <Camera size={16} /> Start camera
                 </Button>
                 <button
                   type="button"
@@ -128,7 +128,7 @@ export default function PatientDashboard() {
                   disabled={!online}
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-red-500 px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Stop Camera
+                  Stop camera
                 </button>
               </div>
               <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
@@ -170,7 +170,7 @@ export default function PatientDashboard() {
               <div className="rounded-2xl border border-slate-100 p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold text-slate-500">
                   <Volume2 size={15} className="text-brand" />
-                  Translated Message
+                  Message
                 </p>
                 <div className="mt-3 flex items-center gap-3">
                   <p className="min-h-12 flex-1 text-lg font-semibold text-navy">
@@ -206,9 +206,9 @@ export default function PatientDashboard() {
             </h2>
             <div className="mt-3 space-y-2">
               {[
-                ["/patient/conversations", "My conversations", "View saved messages", Stethoscope],
-                ["/patient/conversations", "View History", "Past translations", Clock3],
-                ["/patient/settings", "Settings", "Language & accessibility", Settings],
+                ["/patient/conversations", "My conversations", "Saved messages", Stethoscope],
+                ["/patient/help", "Clinic signs", "How to hold each sign", Clock3],
+                ["/patient/settings", "Settings", "Language and accessibility", Settings],
               ].map(([to, title, body, Icon]) => (
                 <Link key={title} to={to} className="flex items-center gap-3 rounded-2xl bg-[#f7fafc] px-3 py-3">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand shadow-sm"><Icon size={18} /></span>
@@ -231,7 +231,7 @@ export default function PatientDashboard() {
               <span aria-hidden="true" className="text-lg">🇹🇿</span>
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              To break communication barriers in healthcare through innovative AI technology.
+              Help patients and clinicians understand each other during a clinic visit.
             </p>
           </section>
         </div>

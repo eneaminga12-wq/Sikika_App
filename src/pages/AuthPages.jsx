@@ -23,13 +23,13 @@ function AuthShell({ children }) {
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">Healthcare communication</p>
             <h1 className="mt-3 max-w-md text-[40px] font-bold leading-[1.12] tracking-tight text-navy">Breaking Communication Barriers in Healthcare</h1>
             <p className="mt-5 max-w-sm text-[15px] leading-7 text-slate-600">
-              SIKIKA helps deaf and speech-impaired patients show a clinic sign, read the message, and share it with a healthcare professional.
+              SIKIKA helps a patient show a clinic sign, read the message, and share it with the care team.
             </p>
             <ul className="mt-8 space-y-3">
               {[
                 [ShieldCheck, "Inclusive Healthcare"],
-                [Stethoscope, "Clinic sign recognition"],
-                [HeartPulse, "Text and voice replies"],
+                [Stethoscope, "Clinic signs on this device"],
+                [HeartPulse, "Written and spoken replies"],
               ].map(([Icon, label]) => (
                 <li key={label} className="flex items-center gap-3 text-sm font-semibold text-navy">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand shadow-sm">
@@ -170,9 +170,9 @@ export function Login() {
   return (
     <AuthShell>
       <RoleTabs role={role} onChange={(next) => { setRole(next); setError(""); }} />
-      <h1 className="mt-6 text-center text-3xl font-bold text-navy">{mode === "register" ? "Create Account" : "Welcome Back!"}</h1>
+      <h1 className="mt-6 text-center text-3xl font-bold text-navy">{mode === "register" ? "Create an account" : "Welcome back"}</h1>
       <p className="mt-1 text-center text-sm text-slate-500">
-        {mode === "register" ? "Register to start using SIKIKA" : "Login to continue using SIKIKA"}
+        {mode === "register" ? "Register to start using SIKIKA" : "Sign in to continue using SIKIKA"}
       </p>
 
       {mode === "login" ? (
@@ -199,7 +199,7 @@ export function Login() {
           {error && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{error}</p>}
           <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-semibold text-white disabled:opacity-60">
             <LogIn size={16} />
-            {loading ? "Signing in…" : "Login"}
+            {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
       ) : (
@@ -221,11 +221,11 @@ export function Login() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
       <div className="space-y-2">
-        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Google sign-in is not connected.")}>
+        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Google sign-in is not available yet.")}>
           <span className="text-base font-bold text-[#4285F4]">G</span>
           Continue with Google
         </button>
-        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Microsoft sign-in is not connected.")}>
+        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Microsoft sign-in is not available yet.")}>
           <span className="grid h-4 w-4 grid-cols-2 gap-px" aria-hidden="true">
             <span className="bg-[#f25022]" /><span className="bg-[#7fba00]" /><span className="bg-[#00a4ef]" /><span className="bg-[#ffb900]" />
           </span>
@@ -236,7 +236,7 @@ export function Login() {
         {mode === "login" ? (
           <>Don't have an account? <button type="button" className="font-semibold text-brand" onClick={() => { setMode("register"); setError(""); }}>Register Now</button></>
         ) : (
-          <>Already have an account? <button type="button" className="font-semibold text-brand" onClick={() => { setMode("login"); setError(""); }}>Login</button></>
+          <>Already have an account? <button type="button" className="font-semibold text-brand" onClick={() => { setMode("login"); setError(""); }}>Sign in</button></>
         )}
       </p>
     </AuthShell>
@@ -275,7 +275,7 @@ export function Register({ role }) {
         <button type="submit" className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white">Create account</button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-600">
-        Already have an account? <Link className="font-semibold text-brand" to="/login">Login</Link>
+        Already have an account? <Link className="font-semibold text-brand" to="/login">Sign in</Link>
       </p>
     </AuthShell>
   );
@@ -300,11 +300,11 @@ export function ForgotPassword() {
       </form>
       {done && (
         <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          This screen does not send email. Sign in with your account, or create a new one.
+          Password reset email is not available yet. Sign in with your current password, or create a new account.
         </p>
       )}
       <p className="mt-4 text-center text-sm">
-        <Link className="font-semibold text-brand" to="/login">Back to login</Link>
+        <Link className="font-semibold text-brand" to="/login">Back to sign in</Link>
       </p>
     </AuthShell>
   );

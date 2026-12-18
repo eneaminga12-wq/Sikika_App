@@ -4,6 +4,14 @@ import { speakMessage } from "../speech.js";
 import { useSession } from "../context/SessionContext.jsx";
 import { Button, Card, Field, Input, Notice, PageHeader, StatusPill } from "../components/ui.jsx";
 
+function sourceLabel(source) {
+  if (source === "camera") return "Camera sign";
+  if (source === "manual") return "Typed message";
+  if (source === "demonstration") return "Sample message";
+  if (source === "typed") return "Clinician reply";
+  return "Message";
+}
+
 export default function ConversationDetail({ clinician = false }) {
   const { id } = useParams();
   const { user, conversations, settings, replyToConversation, confirmConversation } = useSession();
@@ -37,10 +45,10 @@ export default function ConversationDetail({ clinician = false }) {
         Back
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader eyebrow="Conversation" title="Conversation details" body={`Demonstration record for ${conversation.patientName}.`} />
+        <PageHeader eyebrow="Conversation" title="Conversation" body={`Messages with ${conversation.patientName}.`} />
         <StatusPill status={conversation.status} />
       </div>
-      <Notice tone="demo">Fictional demonstration data. This is not a clinical record.</Notice>
+      <Notice>This conversation is stored in this browser.</Notice>
       <Card>
         <div className="space-y-3">
           {conversation.messages.map((message) => (
@@ -50,7 +58,7 @@ export default function ConversationDetail({ clinician = false }) {
             >
               <p className="text-xs font-semibold uppercase text-slate-500">{message.role === "clinician" ? "Clinician" : "Patient"}</p>
               <p className="mt-1 text-lg font-semibold text-navy">{message.text}</p>
-              <p className="text-xs text-slate-500">{message.source} · {new Date(message.createdAt).toLocaleString()}</p>
+              <p className="text-xs text-slate-500">{sourceLabel(message.source)} · {new Date(message.createdAt).toLocaleString()}</p>
               <Button className="mt-2" variant="secondary" onClick={() => speakMessage(message.text, settings.lang)}>
                 Speak
               </Button>

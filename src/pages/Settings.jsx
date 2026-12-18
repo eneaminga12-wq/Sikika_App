@@ -32,7 +32,7 @@ export default function Settings() {
         <div>
           <h2 className="font-semibold text-navy">Privacy</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Camera frames are processed in this browser and are not stored. Conversation history is demonstration data kept in local storage. SIKIKA is not a diagnostic tool.
+            Camera frames are processed in this browser and are not stored. Saved messages stay in this browser. SIKIKA supports clinic communication and is not a diagnostic tool.
           </p>
         </div>
       </Card>

@@ -29,9 +29,9 @@ export default function History({ clinician = false }) {
       <PageHeader
         eyebrow={clinician ? "Clinician portal" : "Patient workspace"}
         title={clinician ? "Communication history" : "My conversations"}
-        body="Search demonstration messages and filter them by status."
+        body="Search saved messages and filter them by status."
       />
-      <Notice tone="demo">Demonstration data. These records are fictional and stay in this browser.</Notice>
+      <Notice>Saved messages stay in this browser.</Notice>
       <Card>
         <div className="grid gap-3 md:grid-cols-2">
           <Field label="Search">
