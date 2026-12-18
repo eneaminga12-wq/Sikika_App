@@ -29,7 +29,7 @@ The browser demo works without a backend. If you later connect a FastAPI service
 - `POST /api/conversations`
 - `GET /api/patient/profile`
 
-A translation response such as `{"recognized_text":"Hello Doctor","confidence":0.92,"status":"success"}` is shown only when that service returns it. Until then, confidence is not displayed.
+A translation response such as `{"recognized_text":"Hello Doctor","confidence":0.92,"status":"success"}` is shown only when that service returns it. Until then, confidence is not displayed. Hand positions stay on this device. A connected recognition service receives only the sign already read on this device.
 
 ## Accounts
 
@@ -42,7 +42,7 @@ Open the app and create an account, then sign in with that email and password. C
 3. Open **AI Translator** and choose **Start Camera**. Allow the camera.
 4. Hold one healthcare sign for about one second. The message appears and can be spoken.
 5. Confirm the message to save it in this browser.
-6. Sign out, then sign in as the clinician. Open the incoming message, type a reply, speak it, and confirm it.
+6. Sign out, then sign in as the healthcare professional. The first healthcare professional account in this browser can open the incoming message, type a reply, speak it, and confirm it. A later healthcare professional account waits until an approved account approves it.
 7. Search and filter **My Conversations** or **Communication history**.
 
 Sample messages and manual typing are separate from the camera. A sample is labelled **Sample message, not from the camera**.

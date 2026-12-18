@@ -51,7 +51,6 @@ export function loadStore() {
     const cleaned = cleanStore({ ...defaultStore(), ...JSON.parse(raw) });
     const pending = (cleaned.accounts || []).some((account) => account?.password && !account?.passwordHash);
     if (!pending) saveStore(cleaned);
-    else localStorage.setItem(STORE_KEY, JSON.stringify(cleaned));
     return cleaned;
   } catch {
     return defaultStore();
@@ -82,6 +81,7 @@ function publicUser(account) {
     name: account.name,
     email: account.email,
     title: account.title,
+    approved: account.role === "clinician" ? account.approved !== false : true,
   };
 }
 

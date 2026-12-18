@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  approveClinician,
   createConversation,
   getProfile,
   listConversations,
+  listPendingClinicians,
   loginRequest,
   migrateStoredPasswords,
   registerRequest,
@@ -55,7 +57,14 @@ export function SessionProvider({ children }) {
     const result = await loginRequest({ email, password });
     const account = loadStore().accounts.find((item) => item.id === result.user?.id);
     const nextUser = account
-      ? { id: account.id, role: account.role, name: account.name, email: account.email, title: account.title }
+      ? {
+          id: account.id,
+          role: account.role,
+          name: account.name,
+          email: account.email,
+          title: account.title,
+          approved: account.role === "clinician" ? account.approved !== false : true,
+        }
       : result.user;
     saveSession(remember ? nextUser : null);
     setSignedOut(false);
@@ -152,6 +161,12 @@ export function SessionProvider({ children }) {
     return next;
   }
 
+  async function approvePendingClinician(accountId) {
+    await approveClinician(accountId);
+    const result = await listConversations();
+    setConversations(result.conversations || []);
+  }
+
   async function confirmConversation(id) {
     if (user?.role !== "clinician") return null;
     const current = conversations.find((item) => item.id === id);
@@ -178,6 +193,8 @@ export function SessionProvider({ children }) {
       addConversation,
       replyToConversation,
       confirmConversation,
+      approvePendingClinician,
+      listPendingClinicians,
     }),
     [user, settings, conversations, profile, ready, signedOut],
   );

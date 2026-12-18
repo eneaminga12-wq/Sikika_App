@@ -164,10 +164,8 @@ export default function Translator() {
       if (apiMode() !== "remote") return;
       try {
         const result = await translateLandmarks({
-          landmarks: recognition.lastHandsRef.current,
           gesture: gestureId,
           language: lang,
-          shareLandmarks: Boolean(settings.shareLandmarks),
         });
         if (result?.status === "success" && typeof result.confidence === "number") {
           setConfidence(result.confidence);
@@ -341,17 +339,6 @@ export default function Translator() {
             </Button>
           </div>
           {recognition.error && <div className="mt-3"><Notice tone="warn">{recognition.error}</Notice></div>}
-          {apiMode() === "remote" && (
-            <label className="mt-3 flex items-start gap-2 text-sm text-navy">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={Boolean(settings.shareLandmarks)}
-                onChange={(event) => updateSettings({ shareLandmarks: event.target.checked })}
-              />
-              <span>{lang === "sw" ? "Naruhusu kutuma nafasi za mkono kwa huduma ya utambuzi." : "I allow hand positions to be sent to the recognition service."}</span>
-            </label>
-          )}
           {emergency && (
             <div className="mt-3">
               <Notice tone="warn">{copy.emergencyNote}</Notice>

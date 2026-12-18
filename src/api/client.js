@@ -24,7 +24,12 @@ function publicAccount(account) {
     name: account.name,
     email: account.email,
     title: account.title,
+    approved: account.role === "clinician" ? account.approved !== false : true,
   };
+}
+
+function clinicianCanRead(user) {
+  return user?.role === "clinician" && user.approved !== false;
 }
 
 function currentUser() {
@@ -50,6 +55,7 @@ function rememberRemoteUser(user) {
     name: user.name,
     email: user.email,
     title: user.title,
+    approved: user.role === "clinician" ? user.approved === true : true,
   });
   saveStore(store);
 }
@@ -85,7 +91,8 @@ export async function migrateStoredPasswords() {
 
 function conversationsFor(user, conversations) {
   if (!user) return [];
-  if (user.role === "clinician") return conversations;
+  if (clinicianCanRead(user)) return conversations;
+  if (user.role === "clinician") return [];
   return conversations.filter((item) => item.patientId === user.id);
 }
 
@@ -147,6 +154,9 @@ export async function registerRequest(payload) {
     phone,
     ...hashed,
     title: payload.role === "clinician" ? "Healthcare professional" : "Patient",
+    approved: payload.role === "clinician"
+      ? !store.accounts.some((item) => item.role === "clinician" && item.approved !== false)
+      : true,
   };
   store.accounts.push(account);
   store.profiles[account.id] = {
@@ -199,7 +209,7 @@ export async function createConversation(conversation) {
 
 export async function updateConversation(conversation) {
   const user = currentUser();
-  if (!user || user.role !== "clinician") throw forbidden("Only a signed-in healthcare professional can update a conversation.");
+  if (!clinicianCanRead(user)) throw forbidden("Only an approved healthcare professional can update a conversation.");
   const store = loadStore();
   const existing = store.conversations.find((item) => item.id === conversation.id);
   if (!existing) throw forbidden("That conversation is not available.");
@@ -253,22 +263,32 @@ export async function translateLandmarks(payload) {
       reason: "No FastAPI recognition service is connected. Live signs are read in the browser.",
     };
   }
-  if (payload?.shareLandmarks !== true) {
-    return {
-      status: "unavailable",
-      recognized_text: null,
-      confidence: null,
-      reason: "Hand positions stay on this device unless sharing with the recognition service is allowed.",
-    };
-  }
   return request("/api/translate", {
     method: "POST",
     body: JSON.stringify({
-      landmarks: payload.landmarks,
       gesture: payload.gesture,
       language: payload.language,
     }),
   });
+}
+
+export async function listPendingClinicians() {
+  const user = currentUser();
+  if (!clinicianCanRead(user)) return [];
+  return loadStore().accounts
+    .filter((account) => account.role === "clinician" && account.approved === false)
+    .map((account) => publicAccount(account));
+}
+
+export async function approveClinician(accountId) {
+  const user = currentUser();
+  if (!clinicianCanRead(user)) throw forbidden("Only an approved healthcare professional can approve another account.");
+  const store = loadStore();
+  const account = store.accounts.find((item) => item.id === accountId && item.role === "clinician");
+  if (!account) throw forbidden("That healthcare professional account is not available.");
+  account.approved = true;
+  saveStore(store);
+  return { status: "success", user: publicAccount(account), mode: "local-demo" };
 }
 
 export function apiMode() {
