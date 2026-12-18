@@ -1,4 +1,7 @@
+import { hashPassword, verifyPassword } from "../auth/password.js";
 import { loadSession, loadStore, saveStore, uid } from "../data/store.js";
+
+const TOKEN_KEY = "sikika.demo.token.v1";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 
@@ -29,9 +32,55 @@ function currentUser() {
 }
 
 function authHeaders() {
-  const user = currentUser();
-  if (!user?.id) return {};
-  return { "X-Sikika-User": user.id, "X-Sikika-Role": user.role };
+  try {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberRemoteUser(user) {
+  if (!user?.id) return;
+  const store = loadStore();
+  if (store.accounts.some((item) => item.id === user.id)) return;
+  store.accounts.push({
+    id: user.id,
+    role: user.role === "clinician" ? "clinician" : "patient",
+    name: user.name,
+    email: user.email,
+    title: user.title,
+  });
+  saveStore(store);
+}
+
+function rememberToken(result) {
+  const token = result?.token || result?.access_token;
+  if (!token) return;
+  try {
+    sessionStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // A missing session store does not change local sign-in.
+  }
+}
+
+export async function migrateStoredPasswords() {
+  const store = loadStore();
+  let changed = false;
+  const accounts = [];
+  for (const account of store.accounts) {
+    if (account?.password && !account.passwordHash) {
+      const hashed = await hashPassword(account.password);
+      const { password, ...rest } = account;
+      accounts.push({ ...rest, ...hashed });
+      changed = true;
+    } else {
+      const { password, ...rest } = account;
+      if (password) changed = true;
+      accounts.push(rest);
+    }
+  }
+  if (changed) saveStore({ ...store, accounts });
 }
 
 function conversationsFor(user, conversations) {
@@ -52,16 +101,22 @@ export async function loginRequest({ email, password }) {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    if (remote) return remote;
+    if (remote) {
+      rememberToken(remote);
+      rememberRemoteUser(remote.user);
+      return remote;
+    }
   } catch {
     // The browser demo continues with local accounts when the API is absent.
   }
+  await migrateStoredPasswords();
   const store = loadStore();
   const identifier = email.trim().toLowerCase();
   const account = store.accounts.find(
-    (item) => (item.email.toLowerCase() === identifier || String(item.phone || "").trim() === email.trim()) && item.password === password,
+    (item) => item.email.toLowerCase() === identifier || String(item.phone || "").trim() === email.trim(),
   );
-  if (!account) {
+  const accepted = account ? await verifyPassword(password, account) : false;
+  if (!account || !accepted) {
     const error = new Error("Email or password is not recognised.");
     error.code = "invalid_login";
     throw error;
@@ -83,13 +138,14 @@ export async function registerRequest(payload) {
     error.code = "duplicate";
     throw error;
   }
+  const hashed = await hashPassword(payload.password);
   const account = {
-    id: uid(payload.role),
-    role: payload.role,
+    id: uid(payload.role === "clinician" ? "clinician" : "patient"),
+    role: payload.role === "clinician" ? "clinician" : "patient",
     name: payload.name.trim(),
     email,
     phone,
-    password: payload.password,
+    ...hashed,
     title: payload.role === "clinician" ? "Healthcare professional" : "Patient",
   };
   store.accounts.push(account);
@@ -197,9 +253,21 @@ export async function translateLandmarks(payload) {
       reason: "No FastAPI recognition service is connected. Live signs are read in the browser.",
     };
   }
+  if (payload?.shareLandmarks !== true) {
+    return {
+      status: "unavailable",
+      recognized_text: null,
+      confidence: null,
+      reason: "Hand positions stay on this device unless sharing with the recognition service is allowed.",
+    };
+  }
   return request("/api/translate", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      landmarks: payload.landmarks,
+      gesture: payload.gesture,
+      language: payload.language,
+    }),
   });
 }
 

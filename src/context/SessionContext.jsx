@@ -4,6 +4,7 @@ import {
   getProfile,
   listConversations,
   loginRequest,
+  migrateStoredPasswords,
   registerRequest,
   saveProfile,
   updateConversation,
@@ -33,6 +34,8 @@ export function SessionProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
     async function boot() {
+      await migrateStoredPasswords();
+      if (cancelled) return;
       const result = await listConversations();
       if (cancelled) return;
       setConversations(result.conversations || []);
@@ -50,10 +53,14 @@ export function SessionProvider({ children }) {
 
   async function login(email, password, remember = true) {
     const result = await loginRequest({ email, password });
-    saveSession(remember ? result.user : null);
+    const account = loadStore().accounts.find((item) => item.id === result.user?.id);
+    const nextUser = account
+      ? { id: account.id, role: account.role, name: account.name, email: account.email, title: account.title }
+      : result.user;
+    saveSession(remember ? nextUser : null);
     setSignedOut(false);
-    setUser(result.user);
-    return result.user;
+    setUser(nextUser);
+    return nextUser;
   }
 
   async function register(payload) {
@@ -72,6 +79,11 @@ export function SessionProvider({ children }) {
 
   function logout() {
     saveSession(null);
+    try {
+      sessionStorage.removeItem("sikika.demo.token.v1");
+    } catch {
+      // Sign-out still clears the local session.
+    }
     setSignedOut(true);
     setUser(null);
     setProfile(null);

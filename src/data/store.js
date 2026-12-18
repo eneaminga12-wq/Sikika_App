@@ -14,6 +14,7 @@ function defaultStore() {
       highContrast: false,
       notifications: true,
       cameraConsent: false,
+      shareLandmarks: false,
     },
   };
 }
@@ -48,35 +49,64 @@ export function loadStore() {
       return fresh;
     }
     const cleaned = cleanStore({ ...defaultStore(), ...JSON.parse(raw) });
-    localStorage.setItem(STORE_KEY, JSON.stringify(cleaned));
+    const pending = (cleaned.accounts || []).some((account) => account?.password && !account?.passwordHash);
+    if (!pending) saveStore(cleaned);
+    else localStorage.setItem(STORE_KEY, JSON.stringify(cleaned));
     return cleaned;
   } catch {
     return defaultStore();
   }
 }
 
+function withoutStoredPasswords(store) {
+  return {
+    ...store,
+    accounts: (store.accounts || []).map((account) => {
+      if (!account || typeof account !== "object") return account;
+      const { password, ...rest } = account;
+      return rest;
+    }),
+  };
+}
+
 export function saveStore(store) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(store));
-  return store;
+  const safe = withoutStoredPasswords(store);
+  localStorage.setItem(STORE_KEY, JSON.stringify(safe));
+  return safe;
+}
+
+function publicUser(account) {
+  return {
+    id: account.id,
+    role: account.role === "clinician" ? "clinician" : "patient",
+    name: account.name,
+    email: account.email,
+    title: account.title,
+  };
 }
 
 export function loadSession() {
   try {
     const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (!session) return null;
-    if (REMOVED_DEMO_IDS.has(session.id) || REMOVED_DEMO_EMAILS.has(String(session.email || "").toLowerCase())) {
+    if (!session?.id) return null;
+    const account = loadStore().accounts.find((item) => item.id === session.id);
+    if (!account) {
       localStorage.removeItem(SESSION_KEY);
       return null;
     }
-    return session;
+    if (REMOVED_DEMO_IDS.has(account.id) || REMOVED_DEMO_EMAILS.has(String(account.email || "").toLowerCase())) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return publicUser(account);
   } catch {
     return null;
   }
 }
 
 export function saveSession(session) {
-  if (!session) localStorage.removeItem(SESSION_KEY);
-  else localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  if (!session?.id) localStorage.removeItem(SESSION_KEY);
+  else localStorage.setItem(SESSION_KEY, JSON.stringify({ id: session.id }));
 }
 
 export function uid(prefix) {
