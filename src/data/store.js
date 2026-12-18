@@ -13,6 +13,7 @@ function defaultStore() {
       fontSize: "default",
       highContrast: false,
       notifications: true,
+      cameraConsent: false,
     },
   };
 }

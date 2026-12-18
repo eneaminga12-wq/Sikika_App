@@ -100,6 +100,7 @@ export function SessionProvider({ children }) {
       createdAt: new Date().toISOString(),
       status: "awaiting",
       source: input.source,
+      urgent: input.source === "emergency" || input.urgent === true,
       messages: [
         {
           id: uid("msg"),

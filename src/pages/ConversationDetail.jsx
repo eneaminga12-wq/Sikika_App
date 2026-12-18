@@ -48,7 +48,12 @@ export default function ConversationDetail({ clinician = false }) {
         <PageHeader eyebrow="Conversation" title="Conversation" body={`Messages with ${conversation.patientName}.`} />
         <StatusPill status={conversation.status} />
       </div>
-      <Notice>This conversation is stored in this browser.</Notice>
+      <Notice>
+        {conversation.status === "awaiting" && "Delivered. Waiting for a healthcare professional to reply."}
+        {conversation.status === "replied" && "A reply has been received."}
+        {conversation.status === "confirmed" && "The healthcare professional confirmed this conversation."}
+        {conversation.urgent ? " This message was marked urgent." : ""}
+      </Notice>
       <Card>
         <div className="space-y-3">
           {conversation.messages.map((message) => (

@@ -36,7 +36,7 @@ export default function ClinicianDashboard() {
           {incoming.map((item) => (
             <Link key={item.id} to={`/clinician/conversations/${item.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f7fafc] px-4 py-3">
               <div>
-                <p className="font-semibold text-navy">{item.messages[0]?.text}</p>
+                <p className="font-semibold text-navy">{item.urgent ? "Urgent · " : ""}{item.messages[0]?.text}</p>
                 <p className="text-sm text-slate-600">{item.patientName} · {new Date(item.createdAt).toLocaleString()}</p>
               </div>
               <StatusPill status={item.status} />
