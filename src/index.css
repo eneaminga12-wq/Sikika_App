@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-brand: #1769aa;
+  --color-mint: #43a88b;
+  --color-paper: #f7fafc;
+  --color-navy: #172b4d;
+  --color-mist: #eaf4fc;
+  --font-sans: Inter, "Segoe UI", sans-serif;
+}
+
+html {
+  font-size: 16px;
+}
+
+html[data-font="large"] { font-size: 18px; }
+html[data-font="xlarge"] { font-size: 20px; }
+
+body {
+  margin: 0;
+  background: #f7fafc;
+  color: #172b4d;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+html.high-contrast body {
+  background: #ffffff;
+  color: #0b1f3a;
+}
+
+html.high-contrast .card {
+  border-color: #172b4d;
+}
+
+.diagram {
+  width: 88px;
+  height: 64px;
+  border-radius: 12px;
+}

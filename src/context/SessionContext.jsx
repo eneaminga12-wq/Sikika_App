@@ -1,0 +1,174 @@
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createConversation,
+  getProfile,
+  listConversations,
+  loginRequest,
+  registerRequest,
+  saveProfile,
+  updateConversation,
+} from "../api/client.js";
+import { loadSession, loadStore, saveSession, saveStore, uid } from "../data/store.js";
+
+const SessionContext = createContext(null);
+
+function applySettings(settings) {
+  document.documentElement.lang = settings.lang === "sw" ? "sw" : "en";
+  document.documentElement.dataset.font = settings.fontSize || "default";
+  document.documentElement.classList.toggle("high-contrast", Boolean(settings.highContrast));
+}
+
+export function SessionProvider({ children }) {
+  const [user, setUser] = useState(() => loadSession());
+  const [settings, setSettings] = useState(() => loadStore().settings);
+  const [conversations, setConversations] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
+
+  useEffect(() => {
+    applySettings(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function boot() {
+      const result = await listConversations();
+      if (cancelled) return;
+      setConversations(result.conversations || []);
+      if (user) {
+        const profileResult = await getProfile(user.id);
+        if (!cancelled) setProfile(profileResult.profile);
+      }
+      setReady(true);
+    }
+    boot();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  async function login(email, password) {
+    const result = await loginRequest({ email, password });
+    saveSession(result.user);
+    setSignedOut(false);
+    setUser(result.user);
+    return result.user;
+  }
+
+  async function register(payload) {
+    const result = await registerRequest(payload);
+    saveSession(result.user);
+    setSignedOut(false);
+    setUser(result.user);
+    if (payload.preferredLanguage) {
+      const store = loadStore();
+      store.settings = { ...store.settings, lang: payload.preferredLanguage };
+      saveStore(store);
+      setSettings(store.settings);
+    }
+    return result.user;
+  }
+
+  function logout() {
+    saveSession(null);
+    setSignedOut(true);
+    setUser(null);
+    setProfile(null);
+  }
+
+  function updateSettings(next) {
+    const store = loadStore();
+    store.settings = { ...store.settings, ...next };
+    saveStore(store);
+    setSettings(store.settings);
+  }
+
+  async function persistProfile(next) {
+    const result = await saveProfile(user.id, next);
+    setProfile(result.profile);
+    return result.profile;
+  }
+
+  async function addConversation(input) {
+    const conversation = {
+      id: uid("conv"),
+      demo: true,
+      patientId: user.role === "patient" ? user.id : input.patientId,
+      patientName: user.role === "patient" ? user.name : input.patientName,
+      clinicianName: "Dr. Neema Okello",
+      createdAt: new Date().toISOString(),
+      status: "awaiting",
+      source: input.source,
+      messages: [
+        {
+          id: uid("msg"),
+          role: "patient",
+          text: input.text,
+          source: input.source,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+    await createConversation(conversation);
+    setConversations((current) => [conversation, ...current]);
+    return conversation;
+  }
+
+  async function replyToConversation(id, text) {
+    const current = conversations.find((item) => item.id === id);
+    if (!current) return null;
+    const next = {
+      ...current,
+      status: "replied",
+      messages: [
+        ...current.messages,
+        {
+          id: uid("msg"),
+          role: "clinician",
+          text,
+          source: "typed",
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+    await updateConversation(next);
+    setConversations((items) => items.map((item) => (item.id === id ? next : item)));
+    return next;
+  }
+
+  async function confirmConversation(id) {
+    const current = conversations.find((item) => item.id === id);
+    if (!current) return null;
+    const next = { ...current, status: "confirmed" };
+    await updateConversation(next);
+    setConversations((items) => items.map((item) => (item.id === id ? next : item)));
+    return next;
+  }
+
+  const value = useMemo(
+    () => ({
+      user,
+      settings,
+      conversations,
+      profile,
+      ready,
+      signedOut,
+      login,
+      register,
+      logout,
+      updateSettings,
+      persistProfile,
+      addConversation,
+      replyToConversation,
+      confirmConversation,
+    }),
+    [user, settings, conversations, profile, ready, signedOut],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession() {
+  return useContext(SessionContext);
+}

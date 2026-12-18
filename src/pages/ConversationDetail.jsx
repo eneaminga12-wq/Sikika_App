@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { speakMessage } from "../speech.js";
+import { useSession } from "../context/SessionContext.jsx";
+import { Button, Card, Field, Input, Notice } from "../components/ui.jsx";
+
+export default function ConversationDetail({ clinician = false }) {
+  const { id } = useParams();
+  const { conversations, settings, replyToConversation, confirmConversation } = useSession();
+  const conversation = conversations.find((item) => item.id === id);
+  const [reply, setReply] = useState("");
+  const [saved, setSaved] = useState("");
+
+  if (!conversation) {
+    return (
+      <Card>
+        <h1 className="text-2xl font-bold text-navy">Conversation not found</h1>
+        <Link className="mt-3 inline-block font-semibold text-brand" to={clinician ? "/clinician/history" : "/patient/conversations"}>
+          Back to history
+        </Link>
+      </Card>
+    );
+  }
+
+  async function sendReply(event) {
+    event.preventDefault();
+    const text = reply.trim();
+    if (!text) return;
+    await replyToConversation(conversation.id, text);
+    setReply("");
+    setSaved("Reply saved.");
+  }
+
+  return (
+    <div className="space-y-4">
+      <Link className="text-sm font-semibold text-brand" to={clinician ? "/clinician/history" : "/patient/conversations"}>
+        Back
+      </Link>
+      <h1 className="text-3xl font-bold text-navy">Conversation details</h1>
+      <Notice tone="demo">Demonstration record for {conversation.patientName}. Status: {conversation.status}.</Notice>
+      <Card>
+        <div className="space-y-3">
+          {conversation.messages.map((message) => (
+            <div key={message.id} className={`rounded-xl px-3 py-3 ${message.role === "clinician" ? "bg-mist" : "bg-paper"}`}>
+              <p className="text-xs font-semibold uppercase text-slate-500">{message.role}</p>
+              <p className="mt-1 text-lg font-semibold text-navy">{message.text}</p>
+              <p className="text-xs text-slate-500">{message.source} · {new Date(message.createdAt).toLocaleString()}</p>
+              <Button className="mt-2" variant="secondary" onClick={() => speakMessage(message.text, settings.lang)}>
+                Speak
+              </Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+      {clinician && (
+        <Card>
+          <form className="space-y-3" onSubmit={sendReply}>
+            <Field label="Text response">
+              <Input value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Type a reply" />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit">Send reply</Button>
+              <Button type="button" variant="secondary" onClick={() => reply && speakMessage(reply, settings.lang)}>
+                Speak response
+              </Button>
+              <Button type="button" variant="ghost" onClick={async () => { await confirmConversation(conversation.id); setSaved("Message confirmed."); }}>
+                Confirm message
+              </Button>
+            </div>
+            {saved && <p className="text-sm text-mint">{saved}</p>}
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}
