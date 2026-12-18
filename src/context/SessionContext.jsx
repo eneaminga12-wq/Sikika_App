@@ -1,9 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  approveClinician,
   createConversation,
   getProfile,
   listConversations,
+  listPendingClinicians,
   loginRequest,
+  migrateStoredPasswords,
   registerRequest,
   saveProfile,
   updateConversation,
@@ -33,6 +36,8 @@ export function SessionProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
     async function boot() {
+      await migrateStoredPasswords();
+      if (cancelled) return;
       const result = await listConversations();
       if (cancelled) return;
       setConversations(result.conversations || []);
@@ -50,10 +55,21 @@ export function SessionProvider({ children }) {
 
   async function login(email, password, remember = true) {
     const result = await loginRequest({ email, password });
-    saveSession(remember ? result.user : null);
+    const account = loadStore().accounts.find((item) => item.id === result.user?.id);
+    const nextUser = account
+      ? {
+          id: account.id,
+          role: account.role,
+          name: account.name,
+          email: account.email,
+          title: account.title,
+          approved: account.role === "clinician" ? account.approved !== false : true,
+        }
+      : result.user;
+    saveSession(remember ? nextUser : null);
     setSignedOut(false);
-    setUser(result.user);
-    return result.user;
+    setUser(nextUser);
+    return nextUser;
   }
 
   async function register(payload) {
@@ -72,6 +88,11 @@ export function SessionProvider({ children }) {
 
   function logout() {
     saveSession(null);
+    try {
+      sessionStorage.removeItem("sikika.demo.token.v1");
+    } catch {
+      // Sign-out still clears the local session.
+    }
     setSignedOut(true);
     setUser(null);
     setProfile(null);
@@ -100,6 +121,7 @@ export function SessionProvider({ children }) {
       createdAt: new Date().toISOString(),
       status: "awaiting",
       source: input.source,
+      urgent: input.source === "emergency" || input.urgent === true,
       messages: [
         {
           id: uid("msg"),
@@ -139,6 +161,12 @@ export function SessionProvider({ children }) {
     return next;
   }
 
+  async function approvePendingClinician(accountId) {
+    await approveClinician(accountId);
+    const result = await listConversations();
+    setConversations(result.conversations || []);
+  }
+
   async function confirmConversation(id) {
     if (user?.role !== "clinician") return null;
     const current = conversations.find((item) => item.id === id);
@@ -165,6 +193,8 @@ export function SessionProvider({ children }) {
       addConversation,
       replyToConversation,
       confirmConversation,
+      approvePendingClinician,
+      listPendingClinicians,
     }),
     [user, settings, conversations, profile, ready, signedOut],
   );

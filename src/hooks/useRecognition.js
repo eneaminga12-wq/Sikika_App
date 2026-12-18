@@ -20,6 +20,7 @@ export function useRecognition({ onAccepted }) {
   const [permission, setPermission] = useState("idle");
   const [detected, setDetected] = useState(null);
   const [progress, setProgress] = useState(0);
+  const [handCount, setHandCount] = useState(0);
   const [error, setError] = useState("");
   const lastHandsRef = useRef([]);
 
@@ -96,6 +97,7 @@ export function useRecognition({ onAccepted }) {
     const detection = landmarkerRef.current.detectForVideo(video, performance.now());
     const hands = detection.landmarks?.length ? detection.landmarks : [];
     lastHandsRef.current = hands;
+    setHandCount(hands.length);
     draw(hands);
     handleHands(hands);
   }
@@ -142,6 +144,7 @@ export function useRecognition({ onAccepted }) {
     lastHandsRef.current = [];
     setDetected(null);
     setProgress(0);
+    setHandCount(0);
     setCameraState("off");
   }
 
@@ -153,6 +156,7 @@ export function useRecognition({ onAccepted }) {
     permission,
     detected,
     progress,
+    handCount,
     error,
     startCamera,
     stopCamera,

@@ -40,8 +40,8 @@ export default function History({ clinician = false }) {
           <Field label="Filter by status">
             <select className="w-full rounded-xl border border-slate-200 px-3 py-2.5" value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="all">All</option>
-              <option value="awaiting">Awaiting reply</option>
-              <option value="replied">Replied</option>
+              <option value="awaiting">Delivered · awaiting reply</option>
+              <option value="replied">Reply received</option>
               <option value="confirmed">Confirmed</option>
             </select>
           </Field>
@@ -54,7 +54,7 @@ export default function History({ clinician = false }) {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-navy">{item.messages[0]?.text}</p>
+                  <p className="font-semibold text-navy">{item.urgent ? "Urgent · " : ""}{item.messages[0]?.text}</p>
                   <p className="text-sm text-slate-600">{item.patientName} · {new Date(item.createdAt).toLocaleString()}</p>
                 </div>
                 <StatusPill status={item.status} />

@@ -55,8 +55,8 @@ export function StatusPill({ status }) {
     confirmed: "bg-emerald-50 text-emerald-800",
   };
   const labels = {
-    awaiting: "Awaiting reply",
-    replied: "Replied",
+    awaiting: "Delivered · awaiting reply",
+    replied: "Reply received",
     confirmed: "Confirmed",
   };
   return (

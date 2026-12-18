@@ -1,4 +1,7 @@
+import { hashPassword, verifyPassword } from "../auth/password.js";
 import { loadSession, loadStore, saveStore, uid } from "../data/store.js";
+
+const TOKEN_KEY = "sikika.demo.token.v1";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 
@@ -21,7 +24,12 @@ function publicAccount(account) {
     name: account.name,
     email: account.email,
     title: account.title,
+    approved: account.role === "clinician" ? account.approved !== false : true,
   };
+}
+
+function clinicianCanRead(user) {
+  return user?.role === "clinician" && user.approved !== false;
 }
 
 function currentUser() {
@@ -29,14 +37,62 @@ function currentUser() {
 }
 
 function authHeaders() {
-  const user = currentUser();
-  if (!user?.id) return {};
-  return { "X-Sikika-User": user.id, "X-Sikika-Role": user.role };
+  try {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberRemoteUser(user) {
+  if (!user?.id) return;
+  const store = loadStore();
+  if (store.accounts.some((item) => item.id === user.id)) return;
+  store.accounts.push({
+    id: user.id,
+    role: user.role === "clinician" ? "clinician" : "patient",
+    name: user.name,
+    email: user.email,
+    title: user.title,
+    approved: user.role === "clinician" ? user.approved === true : true,
+  });
+  saveStore(store);
+}
+
+function rememberToken(result) {
+  const token = result?.token || result?.access_token;
+  if (!token) return;
+  try {
+    sessionStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // A missing session store does not change local sign-in.
+  }
+}
+
+export async function migrateStoredPasswords() {
+  const store = loadStore();
+  let changed = false;
+  const accounts = [];
+  for (const account of store.accounts) {
+    if (account?.password && !account.passwordHash) {
+      const hashed = await hashPassword(account.password);
+      const { password, ...rest } = account;
+      accounts.push({ ...rest, ...hashed });
+      changed = true;
+    } else {
+      const { password, ...rest } = account;
+      if (password) changed = true;
+      accounts.push(rest);
+    }
+  }
+  if (changed) saveStore({ ...store, accounts });
 }
 
 function conversationsFor(user, conversations) {
   if (!user) return [];
-  if (user.role === "clinician") return conversations;
+  if (clinicianCanRead(user)) return conversations;
+  if (user.role === "clinician") return [];
   return conversations.filter((item) => item.patientId === user.id);
 }
 
@@ -52,16 +108,22 @@ export async function loginRequest({ email, password }) {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    if (remote) return remote;
+    if (remote) {
+      rememberToken(remote);
+      rememberRemoteUser(remote.user);
+      return remote;
+    }
   } catch {
     // The browser demo continues with local accounts when the API is absent.
   }
+  await migrateStoredPasswords();
   const store = loadStore();
   const identifier = email.trim().toLowerCase();
   const account = store.accounts.find(
-    (item) => (item.email.toLowerCase() === identifier || String(item.phone || "").trim() === email.trim()) && item.password === password,
+    (item) => item.email.toLowerCase() === identifier || String(item.phone || "").trim() === email.trim(),
   );
-  if (!account) {
+  const accepted = account ? await verifyPassword(password, account) : false;
+  if (!account || !accepted) {
     const error = new Error("Email or password is not recognised.");
     error.code = "invalid_login";
     throw error;
@@ -83,14 +145,18 @@ export async function registerRequest(payload) {
     error.code = "duplicate";
     throw error;
   }
+  const hashed = await hashPassword(payload.password);
   const account = {
-    id: uid(payload.role),
-    role: payload.role,
+    id: uid(payload.role === "clinician" ? "clinician" : "patient"),
+    role: payload.role === "clinician" ? "clinician" : "patient",
     name: payload.name.trim(),
     email,
     phone,
-    password: payload.password,
+    ...hashed,
     title: payload.role === "clinician" ? "Healthcare professional" : "Patient",
+    approved: payload.role === "clinician"
+      ? !store.accounts.some((item) => item.role === "clinician" && item.approved !== false)
+      : true,
   };
   store.accounts.push(account);
   store.profiles[account.id] = {
@@ -143,7 +209,7 @@ export async function createConversation(conversation) {
 
 export async function updateConversation(conversation) {
   const user = currentUser();
-  if (!user || user.role !== "clinician") throw forbidden("Only a signed-in healthcare professional can update a conversation.");
+  if (!clinicianCanRead(user)) throw forbidden("Only an approved healthcare professional can update a conversation.");
   const store = loadStore();
   const existing = store.conversations.find((item) => item.id === conversation.id);
   if (!existing) throw forbidden("That conversation is not available.");
@@ -199,8 +265,30 @@ export async function translateLandmarks(payload) {
   }
   return request("/api/translate", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      gesture: payload.gesture,
+      language: payload.language,
+    }),
   });
+}
+
+export async function listPendingClinicians() {
+  const user = currentUser();
+  if (!clinicianCanRead(user)) return [];
+  return loadStore().accounts
+    .filter((account) => account.role === "clinician" && account.approved === false)
+    .map((account) => publicAccount(account));
+}
+
+export async function approveClinician(accountId) {
+  const user = currentUser();
+  if (!clinicianCanRead(user)) throw forbidden("Only an approved healthcare professional can approve another account.");
+  const store = loadStore();
+  const account = store.accounts.find((item) => item.id === accountId && item.role === "clinician");
+  if (!account) throw forbidden("That healthcare professional account is not available.");
+  account.approved = true;
+  saveStore(store);
+  return { status: "success", user: publicAccount(account), mode: "local-demo" };
 }
 
 export function apiMode() {

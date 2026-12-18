@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -35,7 +35,18 @@ const clinicianLinks = [
 ];
 
 export default function AppShell() {
-  const { user, logout, conversations } = useSession();
+  const { user, logout, conversations, settings, updateSettings } = useSession();
+  const [online, setOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -112,6 +123,18 @@ export default function AppShell() {
               className="w-full rounded-full border border-slate-200 bg-[#f7fafc] py-2 pl-9 pr-3 text-sm outline-none focus:border-brand"
             />
           </form>
+          <span className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${online ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+            {online ? "Online" : "Offline"}
+          </span>
+          <select
+            aria-label="Language"
+            className="rounded-full border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-navy"
+            value={settings.lang}
+            onChange={(event) => updateSettings({ lang: event.target.value })}
+          >
+            <option value="en">EN</option>
+            <option value="sw">SW</option>
+          </select>
           <button
             aria-label="Open conversations"
             className="relative rounded-full p-2 text-navy hover:bg-mist"

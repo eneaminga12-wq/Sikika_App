@@ -1,12 +1,27 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageSquare, ShieldCheck, Stethoscope } from "lucide-react";
 import { useSession } from "../context/SessionContext.jsx";
-import { Card, EmptyState, StatusPill } from "../components/ui.jsx";
+import { Button, Card, EmptyState, Notice, StatusPill } from "../components/ui.jsx";
 
 export default function ClinicianDashboard() {
-  const { user, conversations } = useSession();
+  const { user, conversations, listPendingClinicians, approvePendingClinician } = useSession();
+  const [pending, setPending] = useState([]);
   const incoming = conversations.filter((item) => item.status === "awaiting");
   const replied = conversations.filter((item) => item.status === "replied" || item.status === "confirmed");
+  const approved = user.approved !== false;
+
+  useEffect(() => {
+    if (!approved) return undefined;
+    let cancelled = false;
+    listPendingClinicians().then((rows) => {
+      if (!cancelled) setPending(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [approved, listPendingClinicians]);
+
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] bg-[#e7f3fc] px-6 py-8 md:px-8">
@@ -14,6 +29,30 @@ export default function ClinicianDashboard() {
         <h1 className="mt-2 text-4xl font-bold tracking-tight text-navy">Welcome, {user.name}</h1>
         <p className="mt-2 max-w-2xl text-lg text-slate-600">Review patient messages, reply in writing, and confirm what was understood.</p>
       </section>
+      {!approved && (
+        <Notice tone="warn">This healthcare professional account is waiting for approval before it can open patient conversations.</Notice>
+      )}
+      {approved && pending.length > 0 && (
+        <Card>
+          <h2 className="text-xl font-bold text-navy">Accounts waiting for approval</h2>
+          <div className="mt-3 space-y-2">
+            {pending.map((account) => (
+              <div key={account.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#f7fafc] px-4 py-3">
+                <div>
+                  <p className="font-semibold text-navy">{account.name}</p>
+                  <p className="text-sm text-slate-600">{account.email}</p>
+                </div>
+                <Button onClick={async () => {
+                  await approvePendingClinician(account.id);
+                  setPending((rows) => rows.filter((item) => item.id !== account.id));
+                }}>
+                  Approve
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <p className="flex items-center gap-2 text-sm text-slate-500"><MessageSquare size={16} className="text-brand" /> Awaiting reply</p>
@@ -36,7 +75,7 @@ export default function ClinicianDashboard() {
           {incoming.map((item) => (
             <Link key={item.id} to={`/clinician/conversations/${item.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f7fafc] px-4 py-3">
               <div>
-                <p className="font-semibold text-navy">{item.messages[0]?.text}</p>
+                <p className="font-semibold text-navy">{item.urgent ? "Urgent · " : ""}{item.messages[0]?.text}</p>
                 <p className="text-sm text-slate-600">{item.patientName} · {new Date(item.createdAt).toLocaleString()}</p>
               </div>
               <StatusPill status={item.status} />
