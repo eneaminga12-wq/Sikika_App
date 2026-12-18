@@ -72,3 +72,8 @@ html.high-contrast .card {
   height: 64px;
   border-radius: 12px;
 }
+
+.photo-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%);
+  mask-image: linear-gradient(to right, transparent, #000 16%);
+}

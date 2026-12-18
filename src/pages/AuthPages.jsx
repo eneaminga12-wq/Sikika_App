@@ -6,37 +6,49 @@ import { Logo } from "../components/ui.jsx";
 
 function AuthShell({ children }) {
   return (
-    <div className="min-h-screen bg-[#f4f8fc] lg:grid lg:grid-cols-[1.15fr_0.85fr]">
-      <section className="relative hidden overflow-hidden bg-[#eef6fc] lg:block">
+    <div className="min-h-screen bg-[#f3f7fb] lg:grid lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="relative hidden overflow-hidden bg-[#f7fbfe] lg:block">
         <img
-          src="/images/sikika-login-person.jpg"
+          src="/images/sikika-welcome-banner.jpg"
           alt="A patient shows a clinic sign while a clinician listens."
-          className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
+          className="photo-fade absolute inset-y-0 right-0 h-full w-[46%] object-cover object-[64%_24%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-white/15" />
-        <div className="relative flex h-full flex-col px-10 py-8">
-          <div className="flex items-start justify-between gap-4">
+        <div className="absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-[#f7fbfe] via-[#f7fbfe] to-transparent" />
+        <div className="relative flex h-full flex-col px-12 py-10">
+          <div className="flex items-start justify-between gap-6">
             <Logo tagline />
-            <p className="pt-2 text-lg font-semibold italic text-brand">Every Sign Has a Voice.</p>
+            <p className="pt-2 text-base font-semibold text-brand">Every Sign Has a Voice.</p>
           </div>
-          <div className="mt-10 max-w-md">
-            <h1 className="text-4xl font-bold leading-tight text-navy">Breaking Communication Barriers in Healthcare</h1>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              SIKIKA empowers deaf and speech-impaired patients to communicate with healthcare professionals through AI-powered sign language recognition and accessible voice communication.
+          <div className="mt-14 max-w-lg">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">Healthcare communication</p>
+            <h1 className="mt-3 max-w-md text-[40px] font-bold leading-[1.12] tracking-tight text-navy">Breaking Communication Barriers in Healthcare</h1>
+            <p className="mt-5 max-w-sm text-[15px] leading-7 text-slate-600">
+              SIKIKA helps deaf and speech-impaired patients show a clinic sign, read the message, and share it with a healthcare professional.
             </p>
-            <ul className="mt-6 space-y-3 text-sm font-semibold text-navy">
-              <li className="flex items-center gap-3"><ShieldCheck size={18} className="text-mint" /> Inclusive Healthcare</li>
-              <li className="flex items-center gap-3"><Stethoscope size={18} className="text-brand" /> AI-Powered Translation</li>
-              <li className="flex items-center gap-3"><HeartPulse size={18} className="text-mint" /> Better Care for All</li>
+            <ul className="mt-8 space-y-3">
+              {[
+                [ShieldCheck, "Inclusive Healthcare"],
+                [Stethoscope, "Clinic sign recognition"],
+                [HeartPulse, "Text and voice replies"],
+              ].map(([Icon, label]) => (
+                <li key={label} className="flex items-center gap-3 text-sm font-semibold text-navy">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand shadow-sm">
+                    <Icon size={16} />
+                  </span>
+                  {label}
+                </li>
+              ))}
             </ul>
           </div>
-          <p className="relative z-10 mt-auto pb-10 text-lg font-semibold italic text-white">Together for a more inclusive Tanzania</p>
+          <div className="relative z-10 mt-auto rounded-2xl bg-[#0b4f9c] px-5 py-4 text-white">
+            <p className="text-sm font-semibold">Together for a more inclusive Tanzania</p>
+            <p className="mt-1 text-xs text-sky-100">Clear communication for clinic visits.</p>
+          </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0b4f9c] via-[#0b4f9c]/80 to-transparent" />
       </section>
 
-      <section className="flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-lg rounded-[28px] bg-white p-6 shadow-[0_18px_50px_rgba(23,43,77,0.10)] md:p-8">
+      <section className="flex items-center justify-center px-4 py-8 lg:px-10">
+        <div className="w-full max-w-[460px] rounded-[32px] border border-white bg-white p-7 shadow-[0_24px_60px_rgba(15,45,82,0.10)] md:p-8">
           <div className="mb-6 lg:hidden">
             <Logo tagline />
           </div>
@@ -60,7 +72,7 @@ function RoleTabs({ role, onChange }) {
           key={id}
           type="button"
           onClick={() => onChange(id)}
-          className={`flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight ${role === id ? "bg-brand text-white" : "text-slate-600"}`}
+          className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight ${role === id ? "bg-brand text-white shadow-sm" : "text-slate-600"}`}
         >
           <Icon size={14} />
           <span>{label}</span>
@@ -209,10 +221,14 @@ export function Login() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
       <div className="space-y-2">
-        <button type="button" className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Google sign-in is not connected.")}>
+        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Google sign-in is not connected.")}>
+          <span className="text-base font-bold text-[#4285F4]">G</span>
           Continue with Google
         </button>
-        <button type="button" className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Microsoft sign-in is not connected.")}>
+        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Microsoft sign-in is not connected.")}>
+          <span className="grid h-4 w-4 grid-cols-2 gap-px" aria-hidden="true">
+            <span className="bg-[#f25022]" /><span className="bg-[#7fba00]" /><span className="bg-[#00a4ef]" /><span className="bg-[#ffb900]" />
+          </span>
           Continue with Microsoft
         </button>
       </div>

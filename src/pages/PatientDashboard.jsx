@@ -69,18 +69,18 @@ export default function PatientDashboard() {
 
   return (
     <div className="space-y-4">
-      <section className="relative min-h-[188px] overflow-hidden rounded-[28px] bg-[#d7ebfb]">
+      <section className="relative min-h-[210px] overflow-hidden rounded-[28px] bg-[#e7f3fc] shadow-[0_10px_30px_rgba(23,43,77,0.05)]">
         <img
           src="/images/sikika-welcome-banner.jpg"
           alt=""
-          className="absolute inset-y-0 right-0 hidden h-full w-[54%] object-cover object-[68%_22%] md:block"
+          className="photo-fade absolute inset-y-0 right-0 hidden h-full w-[48%] object-cover object-[64%_28%] md:block"
         />
-        <div className="absolute inset-y-0 left-0 w-[58%] bg-[#d7ebfb]" />
-        <div className="absolute inset-y-0 right-0 hidden w-[54%] bg-gradient-to-r from-[#d7ebfb] via-[#d7ebfb]/30 to-transparent md:block" />
-        <div className="relative px-6 py-8 md:px-8 md:py-10">
-          <h1 className="text-4xl font-bold tracking-tight text-navy">Welcome to SIKIKA!</h1>
+        <div className="absolute inset-y-0 left-0 hidden w-[68%] bg-gradient-to-r from-[#e7f3fc] via-[#e7f3fc] to-transparent md:block" />
+        <div className="relative px-6 py-9 md:px-9 md:py-11">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">Patient workspace</p>
+          <h1 className="mt-2 text-4xl font-bold tracking-tight text-navy">Welcome to SIKIKA</h1>
           <p className="mt-2 text-lg text-slate-600">Your communication companion in healthcare.</p>
-          <p className="mt-3 text-xl font-semibold text-brand">“Every Sign Has a Voice.”</p>
+          <p className="mt-4 text-lg font-semibold text-brand">Every Sign Has a Voice.</p>
         </div>
       </section>
 
@@ -206,7 +206,7 @@ export default function PatientDashboard() {
             </h2>
             <div className="mt-3 space-y-2">
               {[
-                ["/patient/conversations", "Healthcare Portal", "View patient messages", Stethoscope],
+                ["/patient/conversations", "My conversations", "View saved messages", Stethoscope],
                 ["/patient/conversations", "View History", "Past translations", Clock3],
                 ["/patient/settings", "Settings", "Language & accessibility", Settings],
               ].map(([to, title, body, Icon]) => (

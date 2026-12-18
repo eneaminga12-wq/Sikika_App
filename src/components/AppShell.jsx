@@ -91,14 +91,14 @@ export default function AppShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#eef3f8] md:grid md:grid-cols-[260px_1fr]">
-      <aside className="hidden bg-[#0b3d6e] p-4 md:flex md:flex-col">
+    <div className="min-h-screen bg-[#f4f7fb] md:grid md:grid-cols-[272px_1fr]">
+      <aside className="hidden bg-[#0a3a68] p-5 md:flex md:flex-col">
         <Logo light tagline />
         <div className="mt-6 flex flex-1 flex-col">{nav}</div>
       </aside>
 
       <div className="min-w-0">
-        <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <header className="flex items-center gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 md:px-6">
           <button aria-label="Open navigation" className="rounded-lg p-2 md:hidden" onClick={() => setOpen(true)}>
             <Menu />
           </button>
@@ -149,7 +149,7 @@ export default function AppShell() {
           </div>
         )}
 
-        <main className="p-4 md:p-6">
+        <main className="p-4 md:p-7">
           <Outlet />
         </main>
       </div>
