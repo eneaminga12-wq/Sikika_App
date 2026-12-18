@@ -1,4 +1,4 @@
-import { classifyGesture, normalizeLandmarks } from "./gestures.js";
+import { classifyHands, normalizeHands } from "./gestures.js";
 
 /**
  * Require a stable gesture for several frames before accepting it.
@@ -26,12 +26,12 @@ export function createHoldRecognizer({
       lockedId = null;
     },
     /**
-     * @param {Array<{x:number,y:number,z?:number}>|null} landmarks
+     * @param {Array|null} landmarksOrHands one hand or a list of hands
      * @returns {{ gesture: string|null, progress: number, accepted: string|null, locked: boolean }}
      */
-    update(landmarks) {
-      const normalized = landmarks ? normalizeLandmarks(landmarks) : null;
-      const gesture = normalized ? classifyGesture(normalized) : null;
+    update(landmarksOrHands) {
+      const hands = normalizeHands(landmarksOrHands);
+      const gesture = hands.length ? classifyHands(hands) : null;
 
       if (!gesture) {
         missing += 1;

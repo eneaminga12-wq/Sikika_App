@@ -1,5 +1,5 @@
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "@mediapipe/tasks-vision";
-import { STRINGS, gestureCopy } from "./i18n.js";
+import { STRINGS, SIGN_IDS, gestureCopy } from "./i18n.js";
 import { createHoldRecognizer } from "./recognizer.js";
 import { speakMessage, speechSupported } from "./speech.js";
 import { signDiagram } from "./diagrams.js";
@@ -58,6 +58,7 @@ function renderShell() {
     <section class="banner">
       <p id="honest"></p>
       <p class="privacy" id="privacy"></p>
+      <p class="privacy" id="kenyaNote"></p>
     </section>
 
     <section class="layout">
@@ -134,6 +135,7 @@ function renderShell() {
     "langEn",
     "honest",
     "privacy",
+    "kenyaNote",
     "cameraTitle",
     "cameraHint",
     "video",
@@ -196,6 +198,7 @@ function applyCopy() {
   els.demoBadge.textContent = c.demoBadge;
   els.honest.textContent = c.honest;
   els.privacy.textContent = c.privacy;
+  els.kenyaNote.textContent = c.kenyaNote;
   els.cameraTitle.textContent = c.cameraTitle;
   els.cameraHint.textContent = c.cameraHint;
   els.conversationTitle.textContent = c.conversation;
@@ -240,17 +243,13 @@ function applyCopy() {
 
 function renderSigns() {
   const c = copy();
-  const cards = [
-    { id: "help", klass: "help" },
-    { id: "pain", klass: "pain" },
-    { id: "emergency", klass: "emergency" },
-  ];
-  els.signs.innerHTML = cards
-    .map((card) => {
-      const g = gestureCopy(state.lang, card.id);
+  els.signs.innerHTML = SIGN_IDS
+    .map((id) => {
+      const g = gestureCopy(state.lang, id);
+      const klass = id === "emergency" ? "emergency" : id === "pain" ? "pain" : "help";
       return `
-        <article class="sign-card ${card.klass}" data-sign="${card.id}">
-          ${signDiagram(card.id)}
+        <article class="sign-card ${klass}" data-sign="${id}">
+          ${signDiagram(id)}
           <h3>${g.name}</h3>
           <p class="message">${g.message}</p>
           <p><strong>${c.howTo}:</strong> ${g.how}</p>
@@ -363,7 +362,7 @@ async function loadModel() {
         delegate: "GPU",
       },
       runningMode: "VIDEO",
-      numHands: 1,
+      numHands: 2,
     };
     try {
       landmarker = await HandLandmarker.createFromOptions(vision, options);
@@ -438,21 +437,23 @@ function resizeCanvas() {
   els.overlay.height = video.videoHeight || 720;
 }
 
-function drawLandmarks(landmarks) {
+function drawLandmarks(hands) {
   const canvas = els.overlay;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (!landmarks) return;
+  if (!hands || !hands.length) return;
   const drawer = new DrawingUtils(ctx);
-  drawer.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {
-    color: "#7ddecf",
-    lineWidth: 3,
-  });
-  drawer.drawLandmarks(landmarks, { color: "#f6e4c4", lineWidth: 1, radius: 4 });
+  for (const landmarks of hands) {
+    drawer.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {
+      color: "#7ddecf",
+      lineWidth: 3,
+    });
+    drawer.drawLandmarks(landmarks, { color: "#f6e4c4", lineWidth: 1, radius: 4 });
+  }
 }
 
-function handleLandmarks(landmarks) {
-  const result = recognizer.update(landmarks);
+function handleLandmarks(hands) {
+  const result = recognizer.update(hands);
   state.detected = result.gesture;
   state.progress = result.progress;
   renderDetection();
@@ -469,17 +470,18 @@ function loop() {
   lastVideoTime = video.currentTime;
   if (els.overlay.width !== video.videoWidth) resizeCanvas();
   const detection = landmarker.detectForVideo(video, performance.now());
-  const landmarks = detection.landmarks && detection.landmarks[0] ? detection.landmarks[0] : null;
-  drawLandmarks(landmarks);
-  handleLandmarks(landmarks);
+  const hands = detection.landmarks && detection.landmarks.length ? detection.landmarks : [];
+  drawLandmarks(hands);
+  handleLandmarks(hands);
 }
 
 function feedFixture(name, frames = HOLD_FRAMES + 2) {
   const factory = FIXTURES[name];
   if (!factory) return;
-  const landmarks = factory();
+  const sample = factory();
+  const hands = Array.isArray(sample[0]) ? sample : [sample];
   for (let i = 0; i < frames; i += 1) {
-    handleLandmarks(landmarks);
+    handleLandmarks(hands);
   }
 }
 

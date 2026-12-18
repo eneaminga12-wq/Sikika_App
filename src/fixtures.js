@@ -7,6 +7,10 @@ function pt(x, y, z = 0) {
   return { x, y, z };
 }
 
+function clone(landmarks) {
+  return landmarks.map((p) => ({ ...p }));
+}
+
 function basePalm() {
   return {
     wrist: pt(0.5, 0.82),
@@ -46,6 +50,14 @@ export function openPalmLandmarks() {
   ];
 }
 
+export function flatHandLandmarks() {
+  const open = openPalmLandmarks();
+  const out = clone(open);
+  out[3] = pt(0.4, 0.66);
+  out[4] = pt(0.46, 0.64);
+  return out;
+}
+
 export function fistLandmarks() {
   const p = basePalm();
   return [
@@ -76,7 +88,7 @@ export function fistLandmarks() {
 export function pointingLandmarks() {
   const fist = fistLandmarks();
   const open = openPalmLandmarks();
-  const out = fist.map((p) => ({ ...p }));
+  const out = clone(fist);
   out[5] = open[5];
   out[6] = open[6];
   out[7] = open[7];
@@ -84,10 +96,42 @@ export function pointingLandmarks() {
   return out;
 }
 
-export function peaceLandmarks() {
+export function threeFingerLandmarks() {
   const open = openPalmLandmarks();
   const fist = fistLandmarks();
-  const out = open.map((p) => ({ ...p }));
+  const out = clone(open);
+  out[3] = fist[3];
+  out[4] = fist[4];
+  out[17] = fist[17];
+  out[18] = fist[18];
+  out[19] = fist[19];
+  out[20] = fist[20];
+  return out;
+}
+
+export function twoTogetherLandmarks() {
+  const open = openPalmLandmarks();
+  const fist = fistLandmarks();
+  const out = clone(fist);
+  out[5] = open[5];
+  out[6] = pt(0.48, 0.5);
+  out[7] = pt(0.485, 0.42);
+  out[8] = pt(0.49, 0.33);
+  out[9] = open[9];
+  out[10] = pt(0.51, 0.49);
+  out[11] = pt(0.512, 0.41);
+  out[12] = pt(0.515, 0.32);
+  out[3] = fist[3];
+  out[4] = fist[4];
+  return out;
+}
+
+export function twoSpreadLandmarks() {
+  const open = openPalmLandmarks();
+  const fist = fistLandmarks();
+  const out = clone(open);
+  out[3] = fist[3];
+  out[4] = fist[4];
   out[13] = fist[13];
   out[14] = fist[14];
   out[15] = fist[15];
@@ -99,13 +143,80 @@ export function peaceLandmarks() {
   return out;
 }
 
+export function pinchLandmarks() {
+  const fist = fistLandmarks();
+  const out = clone(fist);
+  out[3] = pt(0.38, 0.58);
+  out[4] = pt(0.4, 0.48);
+  out[6] = pt(0.43, 0.52);
+  out[7] = pt(0.415, 0.48);
+  out[8] = pt(0.405, 0.475);
+  return out;
+}
+
+export function okayLandmarks() {
+  const open = openPalmLandmarks();
+  const pinch = pinchLandmarks();
+  const out = clone(open);
+  out[3] = pinch[3];
+  out[4] = pinch[4];
+  out[6] = pinch[6];
+  out[7] = pinch[7];
+  out[8] = pinch[8];
+  return out;
+}
+
+export function thumbsUpLandmarks() {
+  const fist = fistLandmarks();
+  const out = clone(fist);
+  out[2] = pt(0.4, 0.66);
+  out[3] = pt(0.4, 0.52);
+  out[4] = pt(0.4, 0.38);
+  return out;
+}
+
+export function thumbsDownLandmarks() {
+  const fist = fistLandmarks();
+  const out = clone(fist);
+  out[2] = pt(0.4, 0.78);
+  out[3] = pt(0.4, 0.86);
+  out[4] = pt(0.4, 0.96);
+  return out;
+}
+
 export function leftOpenPalmLandmarks() {
   return openPalmLandmarks().map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+}
+
+export function twoOpenPalmsLandmarks() {
+  const right = openPalmLandmarks();
+  const left = right.map((p) => ({ x: p.x - 0.28, y: p.y, z: p.z }));
+  const rightShift = right.map((p) => ({ x: p.x + 0.22, y: p.y, z: p.z }));
+  return [left, rightShift];
+}
+
+export function pinkyOnlyLandmarks() {
+  const fist = fistLandmarks();
+  const open = openPalmLandmarks();
+  const out = clone(fist);
+  out[17] = open[17];
+  out[18] = open[18];
+  out[19] = open[19];
+  out[20] = open[20];
+  return out;
 }
 
 export const FIXTURES = {
   help: openPalmLandmarks,
   pain: fistLandmarks,
-  emergency: pointingLandmarks,
-  unknown: peaceLandmarks,
+  water: threeFingerLandmarks,
+  medicine: pinchLandmarks,
+  doctor: twoTogetherLandmarks,
+  wait: twoSpreadLandmarks,
+  yes: thumbsUpLandmarks,
+  no: thumbsDownLandmarks,
+  thanks: flatHandLandmarks,
+  okay: okayLandmarks,
+  emergency: twoOpenPalmsLandmarks,
+  unknown: pinkyOnlyLandmarks,
 };
