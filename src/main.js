@@ -7,8 +7,11 @@ import { FIXTURES } from "./fixtures.js";
 
 const HOLD_FRAMES = 16;
 
+const VIEWS = ["home", "consult", "dashboard", "guide"];
+
 const state = {
   lang: "sw",
+  view: "home",
   cameraOn: false,
   modelReady: false,
   modelError: "",
@@ -38,6 +41,14 @@ function copy() {
   return STRINGS[state.lang];
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function renderShell() {
   const app = $("app");
   app.innerHTML = `
@@ -60,7 +71,36 @@ function renderShell() {
       </div>
     </header>
 
-    <section class="workspace">
+    <nav class="main-nav" aria-label="SIKIKA">
+      <button type="button" data-view="home" id="navHome"></button>
+      <button type="button" data-view="consult" id="navConsult"></button>
+      <button type="button" data-view="dashboard" id="navDashboard"></button>
+      <button type="button" data-view="guide" id="navGuide"></button>
+    </nav>
+
+    <section class="page-view" id="viewHome">
+      <div class="home-hero panel">
+        <p class="home-kicker" id="homeKicker"></p>
+        <h2 id="homeTitle"></h2>
+        <p class="home-lead" id="homeLead"></p>
+        <div class="home-actions">
+          <button type="button" class="btn btn-primary" id="startConsult"></button>
+          <button type="button" class="btn btn-secondary" id="openDashboard"></button>
+          <button type="button" class="btn btn-secondary" id="openGuide"></button>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3 id="featCamera"></h3><p id="featCameraText"></p></article>
+        <article class="feature-card"><h3 id="featVoice"></h3><p id="featVoiceText"></p></article>
+        <article class="feature-card"><h3 id="featDoctor"></h3><p id="featDoctorText"></p></article>
+      </div>
+      <div class="panel how-panel">
+        <h3 id="howTitle"></h3>
+        <ol class="how-steps" id="howSteps"></ol>
+      </div>
+    </section>
+
+    <section class="workspace view-consult" id="viewConsult">
       <article class="panel camera-panel">
         <div class="panel-head">
           <div>
@@ -132,6 +172,50 @@ function renderShell() {
       </aside>
     </section>
 
+    <section class="page-view" id="viewDashboard">
+      <div class="page-head">
+        <div>
+          <h2 id="dashTitle"></h2>
+          <p class="page-lead" id="dashLead"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="dashOpenConsult"></button>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card"><span id="statRecognizerLabel"></span><strong id="statRecognizer"></strong></article>
+        <article class="stat-card"><span id="statCameraLabel"></span><strong id="statCamera"></strong></article>
+        <article class="stat-card"><span id="statLanguageLabel"></span><strong id="statLanguage"></strong></article>
+        <article class="stat-card"><span id="statSignsLabel"></span><strong id="statSigns"></strong></article>
+        <article class="stat-card"><span id="patientSignsLabel"></span><strong id="patientSigns"></strong></article>
+        <article class="stat-card"><span id="doctorRepliesLabel"></span><strong id="doctorReplies"></strong></article>
+      </div>
+      <div class="dash-grid">
+        <article class="panel dash-panel">
+          <h3 id="signsUsedLabel"></h3>
+          <div class="usage-list" id="usageList"></div>
+        </article>
+        <article class="panel dash-panel">
+          <h3 id="activityTitle"></h3>
+          <div class="activity-list" id="activityList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page-view" id="viewGuide">
+      <div class="page-head">
+        <div>
+          <h2 id="guidePageTitle"></h2>
+          <p class="page-lead" id="guidePageLead"></p>
+        </div>
+      </div>
+      <ol class="how-steps guide-steps" id="guideSteps"></ol>
+      <div class="guide-grid" id="guideSigns"></div>
+      <div class="panel guide-notes">
+        <p id="guideHonest"></p>
+        <p id="guidePrivacy"></p>
+        <p id="guideKenya"></p>
+      </div>
+    </section>
+
     <p class="footer" id="footer"></p>
 
     <div class="alert-overlay" id="alertOverlay" hidden>
@@ -190,6 +274,54 @@ function renderShell() {
     "alertTitle",
     "alertBody",
     "dismissAlert",
+    "navHome",
+    "navConsult",
+    "navDashboard",
+    "navGuide",
+    "viewHome",
+    "viewConsult",
+    "viewDashboard",
+    "viewGuide",
+    "homeKicker",
+    "homeTitle",
+    "homeLead",
+    "startConsult",
+    "openDashboard",
+    "openGuide",
+    "howTitle",
+    "howSteps",
+    "featCamera",
+    "featCameraText",
+    "featVoice",
+    "featVoiceText",
+    "featDoctor",
+    "featDoctorText",
+    "dashTitle",
+    "dashLead",
+    "dashOpenConsult",
+    "statRecognizerLabel",
+    "statRecognizer",
+    "statCameraLabel",
+    "statCamera",
+    "statLanguageLabel",
+    "statLanguage",
+    "statSignsLabel",
+    "statSigns",
+    "patientSignsLabel",
+    "patientSigns",
+    "doctorRepliesLabel",
+    "doctorReplies",
+    "signsUsedLabel",
+    "usageList",
+    "activityTitle",
+    "activityList",
+    "guidePageTitle",
+    "guidePageLead",
+    "guideSteps",
+    "guideSigns",
+    "guideHonest",
+    "guidePrivacy",
+    "guideKenya",
   ].forEach((id) => {
     els[id] = $(id);
   });
@@ -205,6 +337,43 @@ function renderShell() {
     if (state.lastSpoken) speakMessage(state.lastSpoken, state.lang);
   });
   els.dismissAlert.addEventListener("click", closeAlert);
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => setView(button.getAttribute("data-view")));
+  });
+  els.startConsult.addEventListener("click", () => setView("consult"));
+  els.openDashboard.addEventListener("click", () => setView("dashboard"));
+  els.openGuide.addEventListener("click", () => setView("guide"));
+  els.dashOpenConsult.addEventListener("click", () => setView("consult"));
+  window.addEventListener("hashchange", () => setView(viewFromHash(), false));
+}
+
+function viewFromHash() {
+  const hash = window.location.hash.replace("#", "");
+  return VIEWS.includes(hash) ? hash : "home";
+}
+
+function setView(view, updateHash = true) {
+  state.view = VIEWS.includes(view) ? view : "home";
+  if (updateHash && window.location.hash !== `#${state.view}`) {
+    window.location.hash = state.view;
+  }
+  const map = {
+    home: els.viewHome,
+    consult: els.viewConsult,
+    dashboard: els.viewDashboard,
+    guide: els.viewGuide,
+  };
+  Object.entries(map).forEach(([name, node]) => {
+    node.classList.toggle("active", name === state.view);
+  });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.classList.toggle("active", button.getAttribute("data-view") === state.view);
+  });
+  if (state.view === "consult" && state.cameraOn) {
+    els.video.play().catch(() => {});
+    resizeCanvas();
+  }
+  renderDashboard();
 }
 
 function setLang(lang) {
@@ -239,6 +408,41 @@ function applyCopy() {
   els.limitsTitle.textContent = c.limitsTitle;
   els.voiceNote.textContent = c.voiceNote;
   els.footer.textContent = c.footer;
+  els.navHome.textContent = c.navHome;
+  els.navConsult.textContent = c.navConsult;
+  els.navDashboard.textContent = c.navDashboard;
+  els.navGuide.textContent = c.navGuide;
+  els.homeKicker.textContent = c.homeKicker;
+  els.homeTitle.textContent = c.homeTitle;
+  els.homeLead.textContent = c.homeLead;
+  els.startConsult.textContent = c.startConsult;
+  els.openDashboard.textContent = c.openDashboard;
+  els.openGuide.textContent = c.openGuide;
+  els.howTitle.textContent = c.howTitle;
+  els.featCamera.textContent = c.featCamera;
+  els.featCameraText.textContent = c.featCameraText;
+  els.featVoice.textContent = c.featVoice;
+  els.featVoiceText.textContent = c.featVoiceText;
+  els.featDoctor.textContent = c.featDoctor;
+  els.featDoctorText.textContent = c.featDoctorText;
+  els.dashTitle.textContent = c.dashTitle;
+  els.dashLead.textContent = c.dashLead;
+  els.dashOpenConsult.textContent = c.navConsult;
+  els.statRecognizerLabel.textContent = c.statRecognizer;
+  els.statCameraLabel.textContent = c.statCamera;
+  els.statLanguageLabel.textContent = c.statLanguage;
+  els.statSignsLabel.textContent = c.statSigns;
+  els.patientSignsLabel.textContent = c.patientSigns;
+  els.doctorRepliesLabel.textContent = c.doctorReplies;
+  els.signsUsedLabel.textContent = c.signsUsed;
+  els.activityTitle.textContent = c.activityTitle;
+  els.guidePageTitle.textContent = c.guidePageTitle;
+  els.guidePageLead.textContent = c.guidePageLead;
+  els.guideHonest.textContent = c.honest;
+  els.guidePrivacy.textContent = c.privacy;
+  els.guideKenya.textContent = c.kenyaNote;
+  fillSteps(els.howSteps, c.howSteps);
+  fillSteps(els.guideSteps, c.howSteps);
   els.detectedLabel.textContent = c.detected;
   els.holdHint.textContent = c.holdToSend;
   els.alertTitle.textContent = c.emergencyAlertTitle;
@@ -265,9 +469,69 @@ function applyCopy() {
   });
 
   renderSigns();
+  renderGuideSigns();
   renderStatus();
   renderDetection();
   renderSpoken();
+  renderDashboard();
+  setView(state.view, false);
+}
+
+function fillSteps(list, steps) {
+  list.innerHTML = "";
+  steps.forEach((step) => {
+    const li = document.createElement("li");
+    li.textContent = step;
+    list.appendChild(li);
+  });
+}
+
+function renderGuideSigns() {
+  els.guideSigns.innerHTML = SIGN_IDS.map((id) => {
+    const g = gestureCopy(state.lang, id);
+    return `
+      <article class="guide-card">
+        ${signDiagram(id)}
+        <div>
+          <h3>${g.name}</h3>
+          <p class="message">${g.message}</p>
+          <p class="how">${g.how}</p>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function renderDashboard() {
+  if (!els.statRecognizer) return;
+  const c = copy();
+  const patientCount = state.messages.filter((msg) => msg.role === "patient").length;
+  const doctorCount = state.messages.filter((msg) => msg.role === "doctor").length;
+  const used = new Set(state.messages.filter((msg) => msg.gestureId).map((msg) => msg.gestureId));
+  els.statRecognizer.textContent = state.modelError || (state.modelReady ? c.modelReady : c.loadingModel);
+  els.statCamera.textContent = state.cameraOn ? c.cameraOnLabel : c.cameraOffLabel;
+  els.statLanguage.textContent = state.lang === "sw" ? c.kiswahili : c.english;
+  els.statSigns.textContent = String(SIGN_IDS.length);
+  els.patientSigns.textContent = String(patientCount);
+  els.doctorReplies.textContent = String(doctorCount);
+  els.usageList.innerHTML = SIGN_IDS.map((id) => {
+    const g = gestureCopy(state.lang, id);
+    const on = used.has(id);
+    return `<div class="usage-row ${on ? "on" : ""}"><span>${escapeHtml(g.name)}</span><strong>${escapeHtml(on ? c.used : c.unused)}</strong></div>`;
+  }).join("");
+  if (!state.messages.length) {
+    els.activityList.innerHTML = `<p class="empty">${c.noActivity}</p>`;
+    return;
+  }
+  els.activityList.innerHTML = state.messages
+    .map((msg) => {
+      const who = msg.role === "doctor" ? c.doctor : c.patient;
+      const text =
+        msg.role === "patient" && msg.gestureId
+          ? gestureCopy(state.lang, msg.gestureId).message
+          : msg.text;
+      return `<div class="activity-row"><span>${escapeHtml(who)}</span><strong>${escapeHtml(text)}</strong></div>`;
+    })
+    .join("");
 }
 
 function renderSigns() {
@@ -310,6 +574,7 @@ function renderStatus() {
     els.modelStatus.textContent = c.modelReady;
   }
   els.cameraBtn.textContent = state.cameraOn ? c.stopCamera : c.startCamera;
+  renderDashboard();
 }
 
 function renderDetection() {
@@ -390,6 +655,7 @@ function addPatientMessage(gestureId) {
   state.lastGestureId = gestureId;
   renderMessages();
   renderSpoken();
+  renderDashboard();
   speakMessage(message, state.lang);
   if (gestureId === "emergency") openAlert();
 }
@@ -401,6 +667,7 @@ function onDoctorReply(event) {
   state.messages.push({ role: "doctor", text });
   els.replyInput.value = "";
   renderMessages();
+  renderDashboard();
 }
 
 function openAlert() {
@@ -569,6 +836,7 @@ function installRehearsalHarness() {
 
 async function boot() {
   renderShell();
+  state.view = viewFromHash();
   applyCopy();
   renderMessages();
   installRehearsalHarness();
