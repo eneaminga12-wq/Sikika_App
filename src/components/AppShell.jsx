@@ -45,7 +45,7 @@ export default function AppShell() {
   const noticeCount = useMemo(() => {
     if (user.role === "clinician") return conversations.filter((item) => item.status === "awaiting").length;
     return conversations.filter(
-      (item) => (item.patientId === user.id || item.patientName === user.name) && item.status === "replied",
+      (item) => item.patientId === user.id && item.status === "replied",
     ).length;
   }, [conversations, user]);
 

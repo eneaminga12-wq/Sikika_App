@@ -15,7 +15,7 @@ export default function History({ clinician = false }) {
 
   const rows = useMemo(() => {
     return conversations.filter((item) => {
-      if (!clinician && item.patientId !== user.id && item.patientName !== user.name) return false;
+      if (!clinician && item.patientId !== user.id) return false;
       if (status !== "all" && item.status !== status) return false;
       const haystack = `${item.patientName} ${item.messages.map((message) => message.text).join(" ")}`.toLowerCase();
       return haystack.includes(query.trim().toLowerCase());

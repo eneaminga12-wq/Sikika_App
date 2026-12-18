@@ -110,12 +110,14 @@ export function SessionProvider({ children }) {
         },
       ],
     };
-    await createConversation(conversation);
-    setConversations((current) => [conversation, ...current]);
-    return conversation;
+    const result = await createConversation(conversation);
+    const saved = result.conversation || conversation;
+    setConversations((current) => [saved, ...current]);
+    return saved;
   }
 
   async function replyToConversation(id, text) {
+    if (user?.role !== "clinician") return null;
     const current = conversations.find((item) => item.id === id);
     if (!current) return null;
     const next = {
@@ -138,6 +140,7 @@ export function SessionProvider({ children }) {
   }
 
   async function confirmConversation(id) {
+    if (user?.role !== "clinician") return null;
     const current = conversations.find((item) => item.id === id);
     if (!current) return null;
     const next = { ...current, status: "confirmed" };

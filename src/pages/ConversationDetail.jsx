@@ -6,8 +6,8 @@ import { Button, Card, Field, Input, Notice, PageHeader, StatusPill } from "../c
 
 export default function ConversationDetail({ clinician = false }) {
   const { id } = useParams();
-  const { conversations, settings, replyToConversation, confirmConversation } = useSession();
-  const conversation = conversations.find((item) => item.id === id);
+  const { user, conversations, settings, replyToConversation, confirmConversation } = useSession();
+  const conversation = conversations.find((item) => item.id === id && (clinician || item.patientId === user.id));
   const [reply, setReply] = useState("");
   const [saved, setSaved] = useState("");
 

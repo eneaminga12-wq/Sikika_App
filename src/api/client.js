@@ -1,11 +1,11 @@
-import { loadStore, saveStore, uid } from "../data/store.js";
+import { loadSession, loadStore, saveStore, uid } from "../data/store.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 
 async function request(path, options = {}) {
   if (!API_BASE) return null;
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: { "Content-Type": "application/json", ...authHeaders(), ...(options.headers || {}) },
     ...options,
   });
   if (!response.ok) {
@@ -22,6 +22,28 @@ function publicAccount(account) {
     email: account.email,
     title: account.title,
   };
+}
+
+function currentUser() {
+  return loadSession();
+}
+
+function authHeaders() {
+  const user = currentUser();
+  if (!user?.id) return {};
+  return { "X-Sikika-User": user.id, "X-Sikika-Role": user.role };
+}
+
+function conversationsFor(user, conversations) {
+  if (!user) return [];
+  if (user.role === "clinician") return conversations;
+  return conversations.filter((item) => item.patientId === user.id);
+}
+
+function forbidden(message) {
+  const error = new Error(message);
+  error.code = "forbidden";
+  return error;
 }
 
 export async function loginRequest({ email, password }) {
@@ -75,39 +97,61 @@ export async function registerRequest(payload) {
 }
 
 export async function listConversations() {
+  const user = currentUser();
+  if (!user) return { status: "success", conversations: [], mode: "local-demo" };
   try {
     const remote = await request("/api/conversations");
-    if (remote) return remote;
+    if (remote) {
+      return { ...remote, conversations: conversationsFor(user, remote.conversations || []) };
+    }
   } catch {
     // Local demonstration history is the offline fallback.
   }
-  return { status: "success", conversations: loadStore().conversations, mode: "local-demo" };
+  return { status: "success", conversations: conversationsFor(user, loadStore().conversations), mode: "local-demo" };
 }
 
 export async function createConversation(conversation) {
+  const user = currentUser();
+  if (!user || user.role !== "patient") throw forbidden("Only a signed-in patient can save a message.");
+  const owned = {
+    ...conversation,
+    patientId: user.id,
+    patientName: user.name,
+  };
   try {
     const remote = await request("/api/conversations", {
       method: "POST",
-      body: JSON.stringify(conversation),
+      body: JSON.stringify(owned),
     });
     if (remote) return remote;
   } catch {
     // Keep the new conversation in this browser when the API is absent.
   }
   const store = loadStore();
-  store.conversations = [conversation, ...store.conversations];
+  store.conversations = [owned, ...store.conversations];
   saveStore(store);
-  return { status: "success", conversation, mode: "local-demo" };
+  return { status: "success", conversation: owned, mode: "local-demo" };
 }
 
 export async function updateConversation(conversation) {
+  const user = currentUser();
+  if (!user || user.role !== "clinician") throw forbidden("Only a signed-in clinician can update a conversation.");
   const store = loadStore();
-  store.conversations = store.conversations.map((item) => (item.id === conversation.id ? conversation : item));
+  const existing = store.conversations.find((item) => item.id === conversation.id);
+  if (!existing) throw forbidden("That conversation is not available.");
+  const next = {
+    ...existing,
+    status: conversation.status,
+    messages: conversation.messages,
+  };
+  store.conversations = store.conversations.map((item) => (item.id === next.id ? next : item));
   saveStore(store);
-  return { status: "success", conversation, mode: "local-demo" };
+  return { status: "success", conversation: next, mode: "local-demo" };
 }
 
 export async function getProfile(userId) {
+  const user = currentUser();
+  if (!user || user.id !== userId) throw forbidden("You can open only your own profile.");
   try {
     const remote = await request("/api/patient/profile");
     if (remote) return remote;
@@ -119,6 +163,8 @@ export async function getProfile(userId) {
 }
 
 export async function saveProfile(userId, profile) {
+  const user = currentUser();
+  if (!user || user.id !== userId) throw forbidden("You can save only your own profile.");
   const store = loadStore();
   store.profiles[userId] = profile;
   saveStore(store);
@@ -126,6 +172,15 @@ export async function saveProfile(userId, profile) {
 }
 
 export async function translateLandmarks(payload) {
+  const user = currentUser();
+  if (!user) {
+    return {
+      status: "unavailable",
+      recognized_text: null,
+      confidence: null,
+      reason: "Sign in before sending hand positions to a recognition service.",
+    };
+  }
   if (!API_BASE) {
     return {
       status: "unavailable",

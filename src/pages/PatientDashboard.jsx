@@ -26,7 +26,7 @@ export default function PatientDashboard() {
   });
 
   const detectedName = recognition.detected ? gestureCopy(lang, recognition.detected).name : "Waiting for a sign";
-  const mine = conversations.filter((item) => item.patientId === user.id || item.patientName === user.name);
+  const mine = conversations.filter((item) => item.patientId === user.id);
 
   async function copyText() {
     if (!message) return;
