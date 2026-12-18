@@ -32,7 +32,7 @@ export default function Settings() {
         <div>
           <h2 className="font-semibold text-navy">Privacy</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Camera frames are processed in this browser and are not stored. Saved messages stay in this browser. SIKIKA supports hospital communication and is not a diagnostic tool.
+            Camera frames are processed in this browser and are not stored. Saved messages stay in this browser. SIKIKA supports healthcare communication and is not a diagnostic tool.
           </p>
         </div>
       </Card>

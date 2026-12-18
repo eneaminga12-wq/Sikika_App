@@ -133,7 +133,7 @@ export const STRINGS = {
   sw: {
     appName: "SIKIKA",
     tagline: "Kila ishara ina sauti.",
-    subtitle: "Dawati la mawasiliano hospitalini",
+    subtitle: "Dawati la mawasiliano ya afya",
     demoBadge: "Onyesho la mashindano · si kwa matumizi ya kliniki",
     clinicRoom: "Chumba cha uchunguzi",
     onDevice: "Inafanya kazi kwenye kifaa",
@@ -142,7 +142,7 @@ export const STRINGS = {
     guideTitle: "Mwongozo wa ishara",
     aboutTitle: "Kuhusu onyesho",
     honest:
-      "Onyesho hili linatambua ishara 11 za mkono za hospitali. Si tafsiri kamili ya Lugha ya Alama ya Tanzania wala Kenyan Sign Language. Haitumiki hospitalini kama kifaa cha matibabu.",
+      "Onyesho hili linatambua ishara 11 za mkono za huduma za afya. Si tafsiri kamili ya Lugha ya Alama ya Tanzania wala Kenyan Sign Language. Haitumiki kama kifaa cha matibabu.",
     kenyaNote:
       "Nchini Kenya, assistALL ya Signs Media Kenya huunganisha mgonjwa kiziwi na mkalimani wa KSL kwa video. SIKIKA ni mfano tofauti: kamera inatambua umbo la mkono kwenye kifaa, bila kutuma picha.",
     privacy: "Kamera inachakatwa kwenye kifaa hiki. Hakuna picha zinazotumwa kwenye seva.",
@@ -204,7 +204,7 @@ export const STRINGS = {
     navConsult: "Mazungumzo",
     navDashboard: "Dashibodi",
     navGuide: "Maelekezo",
-    homeKicker: "Programu ya hospitali",
+    homeKicker: "Programu ya huduma za afya",
     homeTitle: "Mgonjwa anaashiria. Daktari anasikia.",
     homeLead:
       "SIKIKA ni programu ya wavuti kwa onyesho la mashindano. Kamera inasoma ishara ya mkono kwenye kifaa, inaonyesha ujumbe, na kuusema kwa Kiswahili au Kiingereza.",
@@ -245,7 +245,7 @@ export const STRINGS = {
   en: {
     appName: "SIKIKA",
     tagline: "Every sign has a voice.",
-    subtitle: "Hospital communication desk",
+    subtitle: "Healthcare communication desk",
     demoBadge: "Competition demo · not for clinical use",
     clinicRoom: "Consultation room",
     onDevice: "Runs on this device",
@@ -254,7 +254,7 @@ export const STRINGS = {
     guideTitle: "Sign guide",
     aboutTitle: "About this demo",
     honest:
-      "SIKIKA recognizes 11 hospital hand shapes. It is not full Tanzanian Sign Language or Kenyan Sign Language translation. It is not a clinical device.",
+      "SIKIKA recognizes 11 healthcare hand shapes. It is not full Tanzanian Sign Language or Kenyan Sign Language translation. It is not a clinical device.",
     kenyaNote:
       "In Kenya, Signs Media Kenya’s assistALL connects a deaf patient with a live KSL interpreter by video. SIKIKA is different: the camera reads a hand shape on the device and does not send frames away.",
     privacy: "The camera is processed on this device. No frames are sent to a server.",
@@ -316,7 +316,7 @@ export const STRINGS = {
     navConsult: "Consultation",
     navDashboard: "Dashboard",
     navGuide: "Instructions",
-    homeKicker: "Hospital web app",
+    homeKicker: "Healthcare web app",
     homeTitle: "The patient signs. The doctor hears.",
     homeLead:
       "SIKIKA is a competition web app. The camera reads a hand sign on the device, shows the message, and speaks it in Kiswahili or English.",

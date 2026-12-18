@@ -10,7 +10,7 @@ export default function ClinicianDashboard() {
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] bg-[#e7f3fc] px-6 py-8 md:px-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">Hospital staff</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">Healthcare professional</p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight text-navy">Welcome, {user.name}</h1>
         <p className="mt-2 max-w-2xl text-lg text-slate-600">Review patient messages, reply in writing, and confirm what was understood.</p>
       </section>
