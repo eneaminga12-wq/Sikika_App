@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { Logo, Button } from "./ui.jsx";
 
 const links = [
-  ["/", "Home"],
+  ["/login", "Login"],
 ];
 
 export default function PublicLayout() {
@@ -13,7 +13,7 @@ export default function PublicLayout() {
     <div className="page-shell min-h-screen">
       <header className="sticky top-0 z-20 border-b border-white/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link to="/" aria-label="SIKIKA home">
+          <Link to="/login" aria-label="SIKIKA login">
             <Logo />
           </Link>
           <nav className="hidden items-center gap-5 md:flex" aria-label="Public">
@@ -22,9 +22,6 @@ export default function PublicLayout() {
                 {label}
               </Link>
             ))}
-            <Link to="/login" className="text-sm font-semibold text-brand">
-              Login
-            </Link>
             <Link to="/register/patient">
               <Button>Get Started</Button>
             </Link>
@@ -40,9 +37,6 @@ export default function PublicLayout() {
                 {label}
               </Link>
             ))}
-            <Link to="/login" className="block py-2 font-semibold text-brand" onClick={() => setOpen(false)}>
-              Login
-            </Link>
             <Link to="/register/patient" className="block py-2 font-semibold text-brand" onClick={() => setOpen(false)}>
               Get Started
             </Link>

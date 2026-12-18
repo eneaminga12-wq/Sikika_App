@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useSession } from "../context/SessionContext.jsx";
 import { Button, Card, Field, Input, Notice } from "../components/ui.jsx";
 
@@ -28,7 +28,7 @@ function AuthSplit({ children }) {
 }
 
 export function Login() {
-  const { login, register } = useSession();
+  const { user, ready, login, register } = useSession();
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("patient@sikika.demo");
@@ -73,6 +73,10 @@ export function Login() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (ready && user) {
+    return <Navigate to={user.role === "clinician" ? "/clinician" : "/patient"} replace />;
   }
 
   return (
