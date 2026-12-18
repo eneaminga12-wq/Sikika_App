@@ -133,8 +133,13 @@ export const STRINGS = {
   sw: {
     appName: "SIKIKA",
     tagline: "Kila ishara ina sauti.",
-    subtitle: "Msaidizi wa mawasiliano ya afya — onyesho la pitch",
-    demoBadge: "Onyesho tu · si kwa matumizi ya kliniki",
+    subtitle: "Dawati la mawasiliano ya kliniki",
+    demoBadge: "Onyesho la mashindano · si kwa matumizi ya kliniki",
+    clinicRoom: "Chumba cha uchunguzi",
+    onDevice: "Inafanya kazi kwenye kifaa",
+    spokenNow: "Ujumbe kwa daktari",
+    guideTitle: "Mwongozo wa ishara",
+    aboutTitle: "Kuhusu onyesho",
     honest:
       "Onyesho hili linatambua ishara 11 za mkono za kliniki. Si tafsiri kamili ya Lugha ya Alama ya Tanzania wala Kenyan Sign Language. Haitumiki hospitalini kama kifaa cha matibabu.",
     kenyaNote:
@@ -147,6 +152,8 @@ export const STRINGS = {
     cameraHint: "Weka mkono mmoja mbele ya kamera. Kwa dharura, inua viganja viwili. Shikilia ishara kwa takriban sekunde moja.",
     startCamera: "Washa kamera",
     stopCamera: "Zima kamera",
+    cameraLive: "Hai",
+    cameraIdle: "Imezimwa",
     cameraOff: "Kamera imezimwa",
     cameraDenied: "Ruhusa ya kamera imekataliwa. Ruhusu kamera kwenye kivinjari, kisha jaribu tena.",
     cameraMissing: "Hakuna kamera iliyopatikana kwenye kifaa hiki. Tambuzi haiwezi kufanya kazi bila kamera hai.",
@@ -196,8 +203,13 @@ export const STRINGS = {
   en: {
     appName: "SIKIKA",
     tagline: "Every sign has a voice.",
-    subtitle: "Healthcare communication assistant — pitch demo",
-    demoBadge: "Demo only · not for clinical use",
+    subtitle: "Clinic communication desk",
+    demoBadge: "Competition demo · not for clinical use",
+    clinicRoom: "Consultation room",
+    onDevice: "Runs on this device",
+    spokenNow: "Message for the doctor",
+    guideTitle: "Sign guide",
+    aboutTitle: "About this demo",
     honest:
       "This prototype recognizes 11 clinic hand shapes. It is not full Tanzanian Sign Language or Kenyan Sign Language translation. It is not a clinical device.",
     kenyaNote:
@@ -210,6 +222,8 @@ export const STRINGS = {
     cameraHint: "Hold one hand in front of the camera. For emergency, raise both open palms. Keep the sign steady for about one second.",
     startCamera: "Start camera",
     stopCamera: "Stop camera",
+    cameraLive: "Live",
+    cameraIdle: "Off",
     cameraOff: "Camera is off",
     cameraDenied: "Camera permission was denied. Allow the camera in the browser, then try again.",
     cameraMissing: "No camera was found on this device. Live recognition needs a real camera.",

@@ -15,6 +15,7 @@ const state = {
   cameraError: "",
   messages: [],
   lastSpoken: "",
+  lastGestureId: null,
   detected: null,
   progress: 0,
   alertOpen: false,
@@ -40,13 +41,17 @@ function copy() {
 function renderShell() {
   const app = $("app");
   app.innerHTML = `
-    <header class="topbar">
+    <header class="appbar">
       <div class="brand">
-        <h1 id="appName"></h1>
-        <p class="tagline" id="tagline"></p>
-        <p class="subtitle" id="subtitle"></p>
+        <div class="mark" aria-hidden="true">S</div>
+        <div>
+          <h1 id="appName"></h1>
+          <p class="tagline"><span id="tagline"></span> · <span id="subtitle"></span></p>
+        </div>
       </div>
       <div class="top-actions">
+        <span class="chip" id="clinicRoom"></span>
+        <span class="chip" id="onDevice"></span>
         <span class="badge" id="demoBadge"></span>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button type="button" id="langSw" data-lang="sw">Kiswahili</button>
@@ -55,64 +60,72 @@ function renderShell() {
       </div>
     </header>
 
-    <section class="banner">
-      <p id="honest"></p>
-      <p class="privacy" id="privacy"></p>
-      <p class="privacy" id="kenyaNote"></p>
-    </section>
-
-    <section class="layout">
-      <article class="card">
-        <h2 id="cameraTitle"></h2>
-        <p class="hint" id="cameraHint"></p>
-        <div class="stage">
-          <video id="video" playsinline muted autoplay></video>
-          <canvas id="overlay"></canvas>
-          <div class="placeholder" id="placeholder"></div>
+    <section class="workspace">
+      <article class="panel camera-panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="cameraTitle"></h2>
+            <p class="hint" id="cameraHint"></p>
+          </div>
         </div>
-        <div class="status-row">
+        <div class="stage-wrap">
+          <div class="stage">
+            <span class="live-dot" id="liveDot"></span>
+            <video id="video" playsinline muted autoplay></video>
+            <canvas id="overlay"></canvas>
+            <div class="placeholder" id="placeholder"></div>
+          </div>
+        </div>
+        <div class="camera-tools">
           <span class="status-pill" id="modelStatus"></span>
           <button type="button" class="btn btn-primary" id="cameraBtn"></button>
         </div>
         <div class="detect-box">
-          <div>
-            <div class="detect-label" id="detectedLabel"></div>
-            <div class="detect-value" id="detectedValue"></div>
-            <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-            <div class="detect-label" id="holdHint"></div>
-          </div>
+          <div class="detect-label" id="detectedLabel"></div>
+          <div class="detect-value" id="detectedValue"></div>
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+          <div class="detect-label" id="holdHint"></div>
         </div>
       </article>
 
-      <article class="card chat">
-        <h2 id="conversationTitle"></h2>
+      <article class="panel chat">
+        <div class="panel-head">
+          <h2 id="conversationTitle"></h2>
+        </div>
+        <div class="spoken-hero">
+          <div class="kicker" id="spokenNow"></div>
+          <div class="line" id="heroLine">—</div>
+        </div>
         <div class="messages" id="messages"></div>
-        <div class="spoken-row">
-          <div class="last" id="lastSpoken"></div>
-          <button type="button" class="btn btn-secondary" id="speakAgain"></button>
+        <div class="chat-foot">
+          <div class="spoken-row">
+            <div class="last" id="lastSpoken"></div>
+            <button type="button" class="btn btn-secondary" id="speakAgain"></button>
+          </div>
+          <form class="reply-form" id="replyForm">
+            <input id="replyInput" type="text" maxlength="240" autocomplete="off" />
+            <button type="submit" class="btn btn-primary" id="sendBtn"></button>
+          </form>
         </div>
-        <form class="reply-form" id="replyForm">
-          <input id="replyInput" type="text" maxlength="240" autocomplete="off" />
-          <button type="submit" class="btn btn-primary" id="sendBtn"></button>
-        </form>
       </article>
-    </section>
 
-    <section>
-      <h2 id="signsTitle" style="margin: 18px 0 8px;"></h2>
-      <div class="signs" id="signs"></div>
-    </section>
-
-    <section class="bottom">
-      <article class="card script">
-        <h2 id="scriptTitle"></h2>
-        <ol id="scriptList"></ol>
-      </article>
-      <article class="card limits">
-        <h2 id="limitsTitle"></h2>
-        <ul id="limitsList"></ul>
-        <p class="hint" id="voiceNote" style="margin-top:12px;"></p>
-      </article>
+      <aside class="panel guide">
+        <div class="panel-head">
+          <h2 id="signsTitle"></h2>
+        </div>
+        <div class="signs" id="signs"></div>
+        <details class="about">
+          <summary id="aboutTitle"></summary>
+          <p id="honest"></p>
+          <p id="privacy"></p>
+          <p id="kenyaNote"></p>
+          <strong id="scriptTitle"></strong>
+          <ol id="scriptList"></ol>
+          <strong id="limitsTitle"></strong>
+          <ul id="limitsList"></ul>
+          <p id="voiceNote"></p>
+        </details>
+      </aside>
     </section>
 
     <p class="footer" id="footer"></p>
@@ -131,11 +144,17 @@ function renderShell() {
     "tagline",
     "subtitle",
     "demoBadge",
+    "clinicRoom",
+    "onDevice",
+    "spokenNow",
+    "heroLine",
+    "aboutTitle",
     "langSw",
     "langEn",
     "honest",
     "privacy",
     "kenyaNote",
+    "liveDot",
     "cameraTitle",
     "cameraHint",
     "video",
@@ -196,6 +215,10 @@ function applyCopy() {
   els.tagline.textContent = c.tagline;
   els.subtitle.textContent = c.subtitle;
   els.demoBadge.textContent = c.demoBadge;
+  els.clinicRoom.textContent = c.clinicRoom;
+  els.onDevice.textContent = c.onDevice;
+  els.spokenNow.textContent = c.spokenNow;
+  els.aboutTitle.textContent = c.aboutTitle;
   els.honest.textContent = c.honest;
   els.privacy.textContent = c.privacy;
   els.kenyaNote.textContent = c.kenyaNote;
@@ -219,6 +242,8 @@ function applyCopy() {
   els.langSw.classList.toggle("active", state.lang === "sw");
   els.langEn.classList.toggle("active", state.lang === "en");
   els.cameraBtn.textContent = state.cameraOn ? c.stopCamera : c.startCamera;
+  els.liveDot.textContent = state.cameraOn ? c.cameraLive : c.cameraIdle;
+  els.liveDot.classList.toggle("on", state.cameraOn);
   els.placeholder.textContent = state.cameraOn ? "" : state.cameraError || c.cameraOff;
   els.placeholder.style.display = state.cameraOn ? "none" : "grid";
 
@@ -247,13 +272,15 @@ function renderSigns() {
     .map((id) => {
       const g = gestureCopy(state.lang, id);
       const klass = id === "emergency" ? "emergency" : id === "pain" ? "pain" : "help";
+      const active = state.detected === id ? " active" : "";
       return `
-        <article class="sign-card ${klass}" data-sign="${id}">
+        <article class="sign-card ${klass}${active}" data-sign="${id}">
           ${signDiagram(id)}
-          <h3>${g.name}</h3>
-          <p class="message">${g.message}</p>
-          <p><strong>${c.howTo}:</strong> ${g.how}</p>
-          <p>${c.holdHint}</p>
+          <div>
+            <h3>${g.name}</h3>
+            ${g.message === g.name || g.message === `${g.name}.` ? "" : `<p class="message">${g.message}</p>`}
+            <p class="how">${g.how}</p>
+          </div>
         </article>`;
     })
     .join("");
@@ -286,14 +313,21 @@ function renderDetection() {
   const g = state.detected ? gestureCopy(state.lang, state.detected) : null;
   els.detectedValue.textContent = g ? g.name : c.none;
   els.progressBar.style.width = `${Math.round(state.progress * 100)}%`;
+  document.querySelectorAll(".sign-card").forEach((card) => {
+    card.classList.toggle("active", card.getAttribute("data-sign") === state.detected);
+  });
 }
 
 function renderSpoken() {
   const c = copy();
+  if (state.lastGestureId) {
+    state.lastSpoken = gestureCopy(state.lang, state.lastGestureId).message;
+  }
   els.lastSpoken.textContent = state.lastSpoken
     ? `${c.lastSpoken}: ${state.lastSpoken}`
     : `${c.lastSpoken}: —`;
   els.speakAgain.disabled = !state.lastSpoken;
+  els.heroLine.textContent = state.lastSpoken || "—";
 }
 
 function renderMessages() {
@@ -328,6 +362,7 @@ function addPatientMessage(gestureId) {
   const message = gestureCopy(state.lang, gestureId).message;
   state.messages.push({ role: "patient", gestureId, text: message });
   state.lastSpoken = message;
+  state.lastGestureId = gestureId;
   renderMessages();
   renderSpoken();
   speakMessage(message, state.lang);
@@ -505,7 +540,7 @@ function installRehearsalHarness() {
   note.id = "rehearsalNote";
   note.textContent =
     "Rehearsal harness is on (?rehearsal=1). Live camera remains the pitch path. This query is for fixture checks only.";
-  document.querySelector(".banner").appendChild(note);
+  document.querySelector(".about").appendChild(note);
 }
 
 async function boot() {

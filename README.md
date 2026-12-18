@@ -1,6 +1,8 @@
-# SIKIKA pitch demo
+# SIKIKA clinic communication desk
 
-Browser prototype for the SIKIKA pitch: a deaf patient holds a clinic hand sign, the laptop camera reads it on-device, and the clinic screen shows and speaks a short message. A doctor can type a reply.
+Competition web app for the SIKIKA pitch. A deaf patient holds a clinic hand sign, the laptop camera reads it on-device, and the consultation screen shows and speaks a short message. A doctor can type a reply.
+
+The screen is a three-panel clinic desk: patient camera, conversation with the spoken message, and a guide for the 11 working signs. Open **About this demo** for the pitch script, privacy note, and limits.
 
 This is a **demo only**. It recognizes 11 holdable hand shapes. It is **not** full Tanzanian Sign Language or Kenyan Sign Language translation and **not** for clinical use.
 
