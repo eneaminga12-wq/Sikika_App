@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { speakMessage } from "../speech.js";
 import { useSession } from "../context/SessionContext.jsx";
-import { Button, Card, Field, Input, Notice } from "../components/ui.jsx";
+import { Button, Card, Field, Input, Notice, PageHeader, StatusPill } from "../components/ui.jsx";
 
 export default function ConversationDetail({ clinician = false }) {
   const { id } = useParams();
@@ -36,13 +36,19 @@ export default function ConversationDetail({ clinician = false }) {
       <Link className="text-sm font-semibold text-brand" to={clinician ? "/clinician/history" : "/patient/conversations"}>
         Back
       </Link>
-      <h1 className="text-3xl font-bold text-navy">Conversation details</h1>
-      <Notice tone="demo">Demonstration record for {conversation.patientName}. Status: {conversation.status}.</Notice>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PageHeader eyebrow="Conversation" title="Conversation details" body={`Demonstration record for ${conversation.patientName}.`} />
+        <StatusPill status={conversation.status} />
+      </div>
+      <Notice tone="demo">Fictional demonstration data. This is not a clinical record.</Notice>
       <Card>
         <div className="space-y-3">
           {conversation.messages.map((message) => (
-            <div key={message.id} className={`rounded-xl px-3 py-3 ${message.role === "clinician" ? "bg-mist" : "bg-paper"}`}>
-              <p className="text-xs font-semibold uppercase text-slate-500">{message.role}</p>
+            <div
+              key={message.id}
+              className={`max-w-xl rounded-3xl px-4 py-3 ${message.role === "clinician" ? "ml-auto bg-mist" : "bg-paper"}`}
+            >
+              <p className="text-xs font-semibold uppercase text-slate-500">{message.role === "clinician" ? "Clinician" : "Patient"}</p>
               <p className="mt-1 text-lg font-semibold text-navy">{message.text}</p>
               <p className="text-xs text-slate-500">{message.source} · {new Date(message.createdAt).toLocaleString()}</p>
               <Button className="mt-2" variant="secondary" onClick={() => speakMessage(message.text, settings.lang)}>

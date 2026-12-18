@@ -47,9 +47,15 @@ html[data-font="xlarge"] { font-size: 20px; }
 
 body {
   margin: 0;
-  background: #f7fafc;
+  background: #f4f7fb;
   color: #172b4d;
   font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.page-shell {
+  background:
+    radial-gradient(circle at top right, rgba(23, 105, 170, 0.08), transparent 28%),
+    #f4f7fb;
 }
 
 html.high-contrast body {

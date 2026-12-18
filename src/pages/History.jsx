@@ -1,12 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSession } from "../context/SessionContext.jsx";
-import { Card, EmptyState, Field, Input, Notice } from "../components/ui.jsx";
+import { Card, EmptyState, Field, Input, Notice, PageHeader, StatusPill } from "../components/ui.jsx";
 
 export default function History({ clinician = false }) {
   const { user, conversations } = useSession();
-  const [query, setQuery] = useState("");
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") || "");
   const [status, setStatus] = useState("all");
+
+  useEffect(() => {
+    setQuery(params.get("q") || "");
+  }, [params]);
 
   const rows = useMemo(() => {
     return conversations.filter((item) => {
@@ -21,7 +26,11 @@ export default function History({ clinician = false }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-bold text-navy">{clinician ? "Communication history" : "My conversations"}</h1>
+      <PageHeader
+        eyebrow={clinician ? "Clinician portal" : "Patient workspace"}
+        title={clinician ? "Communication history" : "My conversations"}
+        body="Search demonstration messages and filter them by status."
+      />
       <Notice tone="demo">Demonstration data. These records are fictional and stay in this browser.</Notice>
       <Card>
         <div className="grid gap-3 md:grid-cols-2">
@@ -48,7 +57,7 @@ export default function History({ clinician = false }) {
                   <p className="font-semibold text-navy">{item.messages[0]?.text}</p>
                   <p className="text-sm text-slate-600">{item.patientName} · {new Date(item.createdAt).toLocaleString()}</p>
                 </div>
-                <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-brand">{item.status}</span>
+                <StatusPill status={item.status} />
               </div>
             </Card>
           </Link>

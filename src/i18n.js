@@ -254,9 +254,9 @@ export const STRINGS = {
     guideTitle: "Sign guide",
     aboutTitle: "About this demo",
     honest:
-      "This prototype recognizes 11 clinic hand shapes. It is not full Tanzanian Sign Language or Kenyan Sign Language translation. It is not a clinical device.",
+      "SIKIKA recognizes 11 clinic hand shapes. It is not full Tanzanian Sign Language or Kenyan Sign Language translation. It is not a clinical device.",
     kenyaNote:
-      "In Kenya, Signs Media Kenya’s assistALL connects a deaf patient with a live KSL interpreter by video. SIKIKA is a different prototype: the camera reads a hand shape on the device and does not send frames away.",
+      "In Kenya, Signs Media Kenya’s assistALL connects a deaf patient with a live KSL interpreter by video. SIKIKA is different: the camera reads a hand shape on the device and does not send frames away.",
     privacy: "The camera is processed on this device. No frames are sent to a server.",
     language: "Language",
     kiswahili: "Kiswahili",
@@ -303,7 +303,7 @@ export const STRINGS = {
       "Switch the language to Kiswahili, then repeat one sign.",
       "Raise both open palms (emergency). An alert appears; no call is placed.",
     ],
-    limitsTitle: "Prototype limits",
+    limitsTitle: "Limits",
     limits: [
       "Eleven demo signs, not a full hospital vocabulary.",
       "Not Tanzanian Sign Language, and not Kenyan Sign Language.",

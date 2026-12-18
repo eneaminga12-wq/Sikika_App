@@ -4,7 +4,7 @@ import { SIGN_IDS, gestureCopy } from "../i18n.js";
 import { speakMessage, speechSupported } from "../speech.js";
 import { useRecognition } from "../hooks/useRecognition.js";
 import { useSession } from "../context/SessionContext.jsx";
-import { Button, Card, Field, Input, Notice } from "../components/ui.jsx";
+import { Button, Card, Field, Input, Notice, PageHeader } from "../components/ui.jsx";
 import { signDiagram } from "../diagrams.js";
 import { apiMode, translateLandmarks } from "../api/client.js";
 
@@ -93,12 +93,13 @@ export default function Translator() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-sm font-semibold text-brand">AI translator</p>
-        <h1 className="text-3xl font-bold text-navy">Sign language translator</h1>
-      </div>
+      <PageHeader
+        eyebrow="AI translator"
+        title="Sign language translator"
+        body="Hold one clinic sign, review the text, then confirm it before the message is saved."
+      />
       <Notice tone="warn">
-        Prototype only. Live recognition uses the 11 clinic hand shapes already in this demo. It is not full sign-language translation. No confidence score is shown because a trained sign-language model is not connected.
+        Live recognition uses 11 clinic hand shapes. It is not full sign-language translation. No confidence score is shown because a trained sign-language model is not connected.
       </Notice>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
@@ -156,7 +157,7 @@ export default function Translator() {
           <Card>
             <h2 className="text-lg font-bold text-navy">Recognised text</h2>
             <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-mint">{sourceLabel}</p>
-            <p className="mt-2 min-h-16 text-2xl font-bold text-navy">{output || "—"}</p>
+            <p className="mt-2 min-h-16 text-3xl font-bold tracking-tight text-navy">{output || "—"}</p>
             {statusNote && <p className="mt-2 text-sm text-slate-600">{statusNote}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => output && speakMessage(output, lang)} disabled={!output || !speechSupported()}>
