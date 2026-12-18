@@ -14,7 +14,7 @@ export default function Landing() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Kila Ishara Ina Sauti</p>
             <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-navy md:text-5xl">Every Sign Has a Voice.</h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-              SIKIKA helps a deaf or speech-impaired patient show a clinic sign, see the message, and share it with a clinician.
+              SIKIKA helps a deaf or speech-impaired patient show a hospital sign, see the message, and share it with hospital staff.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={startTo}>
@@ -27,7 +27,7 @@ export default function Landing() {
           </div>
           <img
             src="/images/sikika-welcome-banner.jpg"
-            alt="A patient shows an open-palm sign while a clinician listens."
+            alt="A patient shows an open-palm sign while hospital staff listen."
             className="h-72 w-full rounded-[28px] object-cover object-right shadow-[0_16px_40px_rgba(23,43,77,0.12)] md:h-80"
           />
         </div>
@@ -35,9 +35,9 @@ export default function Landing() {
 
       <section className="mx-auto grid max-w-6xl gap-4 px-4 py-12 md:grid-cols-3">
         {[
-          ["1", "Sign in", "Open the patient or clinician screen."],
-          ["2", "Start the camera", "Hold one clinic sign for about one second."],
-          ["3", "Confirm the message", "The clinician can read it and reply."],
+          ["1", "Sign in", "Open the patient or hospital staff screen."],
+          ["2", "Start the camera", "Hold one hospital sign for about one second."],
+          ["3", "Confirm the message", "Hospital staff can read it and reply."],
         ].map(([step, title, body]) => (
           <article key={step} className="rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(23,43,77,0.06)]">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-mist text-sm font-bold text-brand">{step}</span>

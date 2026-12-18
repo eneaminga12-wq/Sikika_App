@@ -130,7 +130,7 @@ export default function AppShell() {
             </span>
             <span>
               <span className="block text-sm font-semibold text-navy">{user.name}</span>
-              <span className="block text-xs text-slate-500">{user.role === "clinician" ? "Clinician" : "Patient"}</span>
+              <span className="block text-xs text-slate-500">{user.role === "clinician" ? "Hospital staff" : "Patient"}</span>
             </span>
           </div>
         </header>

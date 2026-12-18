@@ -96,7 +96,7 @@ export function SessionProvider({ children }) {
       demo: true,
       patientId: user.role === "patient" ? user.id : input.patientId,
       patientName: user.role === "patient" ? user.name : input.patientName,
-      clinicianName: "Clinician",
+      clinicianName: "Hospital staff",
       createdAt: new Date().toISOString(),
       status: "awaiting",
       source: input.source,

@@ -10,7 +10,7 @@ function AuthShell({ children }) {
       <section className="relative hidden overflow-hidden bg-[#f7fbfe] lg:block">
         <img
           src="/images/sikika-welcome-banner.jpg"
-          alt="A patient shows a clinic sign while a clinician listens."
+          alt="A patient shows a hospital sign while hospital staff listen."
           className="photo-fade absolute inset-y-0 right-0 h-full w-[46%] object-cover object-[64%_24%]"
         />
         <div className="absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-[#f7fbfe] via-[#f7fbfe] to-transparent" />
@@ -23,12 +23,12 @@ function AuthShell({ children }) {
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand">Healthcare communication</p>
             <h1 className="mt-3 max-w-md text-[40px] font-bold leading-[1.12] tracking-tight text-navy">Breaking Communication Barriers in Healthcare</h1>
             <p className="mt-5 max-w-sm text-[15px] leading-7 text-slate-600">
-              SIKIKA helps a patient show a clinic sign, read the message, and share it with the care team.
+              SIKIKA helps a patient show a hospital sign, read the message, and share it with hospital staff.
             </p>
             <ul className="mt-8 space-y-3">
               {[
                 [ShieldCheck, "Inclusive Healthcare"],
-                [Stethoscope, "Clinic signs on this device"],
+                [Stethoscope, "Hospital signs on this device"],
                 [HeartPulse, "Written and spoken replies"],
               ].map(([Icon, label]) => (
                 <li key={label} className="flex items-center gap-3 text-sm font-semibold text-navy">
@@ -42,7 +42,7 @@ function AuthShell({ children }) {
           </div>
           <div className="relative z-10 mt-auto rounded-2xl bg-[#0b4f9c] px-5 py-4 text-white">
             <p className="text-sm font-semibold">Together for a more inclusive Tanzania</p>
-            <p className="mt-1 text-xs text-sky-100">Clear communication for clinic visits.</p>
+            <p className="mt-1 text-xs text-sky-100">Clear communication when you come to hospital for care.</p>
           </div>
         </div>
       </section>

@@ -27,7 +27,7 @@ export default function History({ clinician = false }) {
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow={clinician ? "Clinician portal" : "Patient workspace"}
+        eyebrow={clinician ? "Hospital staff" : "Patient"}
         title={clinician ? "Communication history" : "My conversations"}
         body="Search saved messages and filter them by status."
       />

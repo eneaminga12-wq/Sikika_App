@@ -143,7 +143,7 @@ export async function createConversation(conversation) {
 
 export async function updateConversation(conversation) {
   const user = currentUser();
-  if (!user || user.role !== "clinician") throw forbidden("Only a signed-in clinician can update a conversation.");
+  if (!user || user.role !== "clinician") throw forbidden("Only signed-in hospital staff can update a conversation.");
   const store = loadStore();
   const existing = store.conversations.find((item) => item.id === conversation.id);
   if (!existing) throw forbidden("That conversation is not available.");

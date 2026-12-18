@@ -156,7 +156,7 @@ export default function PatientDashboard() {
                   <div>
                     <p className="text-2xl font-bold text-navy">{signName || "Waiting for a sign"}</p>
                     <p className="mt-1 text-sm text-slate-500">
-                      {message ? "Live camera sign" : "Hold one clinic sign for about one second"}
+                      {message ? "Live camera sign" : "Hold one hospital sign for about one second"}
                     </p>
                   </div>
                 </div>
@@ -207,7 +207,7 @@ export default function PatientDashboard() {
             <div className="mt-3 space-y-2">
               {[
                 ["/patient/conversations", "My conversations", "Saved messages", Stethoscope],
-                ["/patient/help", "Clinic signs", "How to hold each sign", Clock3],
+                ["/patient/help", "Hospital signs", "How to hold each sign", Clock3],
                 ["/patient/settings", "Settings", "Language and accessibility", Settings],
               ].map(([to, title, body, Icon]) => (
                 <Link key={title} to={to} className="flex items-center gap-3 rounded-2xl bg-[#f7fafc] px-3 py-3">
@@ -231,7 +231,7 @@ export default function PatientDashboard() {
               <span aria-hidden="true" className="text-lg">🇹🇿</span>
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Help patients and clinicians understand each other during a clinic visit.
+              Help patients and hospital staff understand each other when someone comes for health service.
             </p>
           </section>
         </div>
@@ -239,7 +239,7 @@ export default function PatientDashboard() {
 
       <section className="grid gap-3 rounded-[28px] bg-white p-4 shadow-[0_10px_30px_rgba(23,43,77,0.06)] sm:grid-cols-2 xl:grid-cols-4">
         {[
-          [Stethoscope, "Clinic signs", "11", "text-brand"],
+          [Stethoscope, "Hospital signs", "11", "text-brand"],
           [Globe, "Languages", "English & Kiswahili", "text-mint"],
           [Camera, "Camera", "On this device", "text-brand"],
           [ShieldCheck, "Saved messages", String(mine.length), "text-brand"],
@@ -260,7 +260,7 @@ export default function PatientDashboard() {
         <div className="fixed inset-0 z-40 grid place-items-center bg-navy/40 p-4">
           <div className="w-full max-w-md rounded-3xl bg-white p-5">
             <h2 className="text-xl font-bold text-navy">Confirm this message</h2>
-            <p className="mt-2 text-slate-600">Save this message so the clinician can read and reply?</p>
+            <p className="mt-2 text-slate-600">Save this message so hospital staff can read and reply?</p>
             <p className="mt-3 text-lg font-semibold text-navy">{message}</p>
             <div className="mt-4 flex gap-2">
               <Button onClick={confirmSend}>Confirm and save</Button>

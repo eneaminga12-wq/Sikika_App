@@ -2,7 +2,7 @@
 
 **Kila Ishara Ina Sauti** · Every Sign Has a Voice.
 
-Competition prototype of a healthcare communication assistant for deaf and speech-impaired patients. A patient can hold a clinic hand sign in front of the camera, read the message, hear it spoken, and share it with a clinician.
+Competition prototype of a healthcare communication assistant for deaf and speech-impaired patients. A patient can hold a hospital hand sign in front of the camera, read the message, hear it spoken, and share it with hospital staff.
 
 This is a prototype. It is not a diagnostic tool, not certified sign-language translation, and not for clinical use. It does not claim hospital deployments, user numbers, awards, or accuracy results.
 
@@ -40,7 +40,7 @@ Open the app and create an account, then sign in with that email and password. C
 1. Open the login page and register, or sign in if you already have an account.
 2. After a patient signs in, open the overview.
 3. Open **AI Translator** and choose **Start Camera**. Allow the camera.
-4. Hold one clinic sign for about one second. The message appears and can be spoken.
+4. Hold one hospital sign for about one second. The message appears and can be spoken.
 5. Confirm the message to save it in this browser.
 6. Sign out, then sign in as the clinician. Open the incoming message, type a reply, speak it, and confirm it.
 7. Search and filter **My Conversations** or **Communication history**.
@@ -76,7 +76,7 @@ The emergency sign shows an on-screen alert. It does not place a call. A single 
 - Forgot-password form, which does not send email
 - FastAPI endpoints, which are prepared in the client and unused unless `VITE_API_BASE` is set
 
-Kenya already has assistALL from Signs Media Kenya, a live Kenyan Sign Language interpreter video service. SIKIKA is a different prototype: on-device camera recognition of a small clinic gesture set.
+Kenya already has assistALL from Signs Media Kenya, a live Kenyan Sign Language interpreter video service. SIKIKA is a different prototype: on-device camera recognition of a small hospital gesture set.
 
 ## Honest limits
 

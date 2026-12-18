@@ -9,7 +9,7 @@ export default function Help() {
     <div className="space-y-4">
       <h1 className="text-3xl font-bold text-navy">Help and support</h1>
       <Notice tone="warn">
-        Hold each sign steady for about one second, facing the camera. An urgent alert uses both open palms and stays on this screen. SIKIKA reads clinic signs. It does not replace a sign-language interpreter.
+        Hold each sign steady for about one second, facing the camera. An urgent alert uses both open palms and stays on this screen. SIKIKA reads hospital signs. It does not replace a sign-language interpreter.
       </Notice>
       <div className="grid gap-3 md:grid-cols-2">
         {SIGN_IDS.map((id) => {

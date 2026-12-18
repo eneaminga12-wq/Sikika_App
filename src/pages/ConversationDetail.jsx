@@ -8,7 +8,7 @@ function sourceLabel(source) {
   if (source === "camera") return "Camera sign";
   if (source === "manual") return "Typed message";
   if (source === "demonstration") return "Sample message";
-  if (source === "typed") return "Clinician reply";
+  if (source === "typed") return "Hospital staff reply";
   return "Message";
 }
 
@@ -56,7 +56,7 @@ export default function ConversationDetail({ clinician = false }) {
               key={message.id}
               className={`max-w-xl rounded-3xl px-4 py-3 ${message.role === "clinician" ? "ml-auto bg-mist" : "bg-paper"}`}
             >
-              <p className="text-xs font-semibold uppercase text-slate-500">{message.role === "clinician" ? "Clinician" : "Patient"}</p>
+              <p className="text-xs font-semibold uppercase text-slate-500">{message.role === "clinician" ? "Hospital staff" : "Patient"}</p>
               <p className="mt-1 text-lg font-semibold text-navy">{message.text}</p>
               <p className="text-xs text-slate-500">{sourceLabel(message.source)} · {new Date(message.createdAt).toLocaleString()}</p>
               <Button className="mt-2" variant="secondary" onClick={() => speakMessage(message.text, settings.lang)}>

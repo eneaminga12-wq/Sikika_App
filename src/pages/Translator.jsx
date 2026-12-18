@@ -108,12 +108,12 @@ export default function Translator() {
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="Clinic communication"
-        title="Clinic translator"
-        body="Hold one clinic sign, review the message, then confirm it before it is saved for the clinician."
+        eyebrow="Hospital communication"
+        title="Hospital translator"
+        body="Hold one hospital sign, review the message, then confirm it before it is saved for hospital staff."
       />
       <Notice>
-        SIKIKA reads 11 clinic hand signs on this device. It supports a clinic conversation. It does not replace a sign-language interpreter.
+        SIKIKA reads 11 hospital hand signs on this device. It supports a hospital conversation. It does not replace a sign-language interpreter.
       </Notice>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
@@ -166,7 +166,7 @@ export default function Translator() {
               <div className="h-full bg-brand" style={{ width: `${Math.round(recognition.progress * 100)}%` }} />
             </div>
             <p className="mt-2 text-sm text-slate-600">
-              {recognition.cameraState === "on" ? "The camera is read on this device." : "Start the camera to read a clinic sign."}
+              {recognition.cameraState === "on" ? "The camera is read on this device." : "Start the camera to read a hospital sign."}
             </p>
           </Card>
 
@@ -213,7 +213,7 @@ export default function Translator() {
       </div>
 
       <Card>
-        <h2 className="text-lg font-bold text-navy">Clinic signs</h2>
+        <h2 className="text-lg font-bold text-navy">Hospital signs</h2>
         <p className="mt-1 text-sm text-slate-600">Hold each sign steady, facing the camera.</p>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {SIGN_IDS.map((id) => {
@@ -235,7 +235,7 @@ export default function Translator() {
         <div className="fixed inset-0 z-40 grid place-items-center bg-navy/40 p-4">
           <Card className="max-w-md">
             <h2 className="text-xl font-bold text-navy">Confirm this message</h2>
-            <p className="mt-2 text-slate-600">Save this message so the clinician can read and reply?</p>
+            <p className="mt-2 text-slate-600">Save this message so hospital staff can read and reply?</p>
             <p className="mt-3 text-lg font-semibold text-navy">{output}</p>
             <p className="mt-1 text-sm text-slate-500">{sourceLabel}</p>
             <div className="mt-4 flex gap-2">
