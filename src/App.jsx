@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useSession } from "./context/SessionContext.jsx";
-import PublicLayout from "./components/PublicLayout.jsx";
 import AppShell from "./components/AppShell.jsx";
 import { ForgotPassword, Login, Register } from "./pages/AuthPages.jsx";
 import PatientDashboard from "./pages/PatientDashboard.jsx";
@@ -25,13 +24,11 @@ function Guard({ role, children }) {
 export default function App() {
   return (
     <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register/patient" element={<Register role="patient" />} />
-        <Route path="/register/clinician" element={<Register role="clinician" />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-      </Route>
+      <Route path="/" element={<Login />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register/patient" element={<Register role="patient" />} />
+      <Route path="/register/clinician" element={<Register role="clinician" />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route
         element={

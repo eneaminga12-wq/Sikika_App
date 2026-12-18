@@ -57,8 +57,9 @@ export async function loginRequest({ email, password }) {
     // The browser demo continues with local accounts when the API is absent.
   }
   const store = loadStore();
+  const identifier = email.trim().toLowerCase();
   const account = store.accounts.find(
-    (item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.password === password,
+    (item) => (item.email.toLowerCase() === identifier || String(item.phone || "").trim() === email.trim()) && item.password === password,
   );
   if (!account) {
     const error = new Error("Email or password is not recognised.");
@@ -71,8 +72,14 @@ export async function loginRequest({ email, password }) {
 export async function registerRequest(payload) {
   const store = loadStore();
   const email = payload.email.trim().toLowerCase();
+  const phone = String(payload.phone || "").trim();
   if (store.accounts.some((item) => item.email.toLowerCase() === email)) {
     const error = new Error("That email is already used.");
+    error.code = "duplicate";
+    throw error;
+  }
+  if (phone && store.accounts.some((item) => String(item.phone || "").trim() === phone)) {
+    const error = new Error("That phone number is already used.");
     error.code = "duplicate";
     throw error;
   }
@@ -81,6 +88,7 @@ export async function registerRequest(payload) {
     role: payload.role,
     name: payload.name.trim(),
     email,
+    phone,
     password: payload.password,
     title: payload.role === "clinician" ? "Healthcare professional" : "Patient",
   };

@@ -1,166 +1,236 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, HeartPulse, Lock, LogIn, Mail, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
 import { useSession } from "../context/SessionContext.jsx";
-import { Button, Card, Field, Input, Notice } from "../components/ui.jsx";
+import { Logo } from "../components/ui.jsx";
 
-function AuthSplit({ children }) {
+function AuthShell({ children }) {
   return (
-    <div className="grid min-h-[calc(100vh-81px)] md:grid-cols-2">
-      <div className="order-2 flex items-center justify-center bg-white px-4 py-10 md:order-1">
-        <div className="w-full max-w-md">{children}</div>
-      </div>
-      <aside className="relative order-1 min-h-[320px] bg-[#0b3d6e] md:order-2 md:min-h-full">
+    <div className="min-h-screen bg-[#f4f8fc] lg:grid lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="relative hidden overflow-hidden bg-[#eef6fc] lg:block">
         <img
           src="/images/sikika-login-person.jpg"
-          alt="A patient shows an open-palm sign while a clinician listens in a clinic."
-          className="absolute inset-0 h-full w-full object-cover"
+          alt="A patient shows a clinic sign while a clinician listens."
+          className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
         />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b3d6e] via-[#0b3d6e]/80 to-transparent px-6 py-8 text-white">
-          <p className="text-sm font-semibold uppercase tracking-wide text-sky-100">Kila Ishara Ina Sauti</p>
-          <h2 className="mt-2 text-2xl font-bold">Every Sign Has a Voice.</h2>
-          <p className="mt-2 max-w-md text-sm leading-6 text-sky-50">
-            A patient can show a clinic sign. SIKIKA turns that sign into text and speech so the clinician can understand and reply.
-          </p>
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-white/15" />
+        <div className="relative flex h-full flex-col px-10 py-8">
+          <div className="flex items-start justify-between gap-4">
+            <Logo tagline />
+            <p className="pt-2 text-lg font-semibold italic text-brand">Every Sign Has a Voice.</p>
+          </div>
+          <div className="mt-10 max-w-md">
+            <h1 className="text-4xl font-bold leading-tight text-navy">Breaking Communication Barriers in Healthcare</h1>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              SIKIKA empowers deaf and speech-impaired patients to communicate with healthcare professionals through AI-powered sign language recognition and accessible voice communication.
+            </p>
+            <ul className="mt-6 space-y-3 text-sm font-semibold text-navy">
+              <li className="flex items-center gap-3"><ShieldCheck size={18} className="text-mint" /> Inclusive Healthcare</li>
+              <li className="flex items-center gap-3"><Stethoscope size={18} className="text-brand" /> AI-Powered Translation</li>
+              <li className="flex items-center gap-3"><HeartPulse size={18} className="text-mint" /> Better Care for All</li>
+            </ul>
+          </div>
+          <p className="relative z-10 mt-auto pb-10 text-lg font-semibold italic text-white">Together for a more inclusive Tanzania</p>
         </div>
-      </aside>
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0b4f9c] via-[#0b4f9c]/80 to-transparent" />
+      </section>
+
+      <section className="flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-lg rounded-[28px] bg-white p-6 shadow-[0_18px_50px_rgba(23,43,77,0.10)] md:p-8">
+          <div className="mb-6 lg:hidden">
+            <Logo tagline />
+          </div>
+          {children}
+        </div>
+      </section>
     </div>
   );
 }
 
+function RoleTabs({ role, onChange }) {
+  const tabs = [
+    ["patient", "Patient", UserRound],
+    ["clinician", "Healthcare Professional", Stethoscope],
+    ["admin", "Admin", Lock],
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#f4f7fb] p-1">
+      {tabs.map(([id, label, Icon]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          className={`flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold leading-tight ${role === id ? "bg-brand text-white" : "text-slate-600"}`}
+        >
+          <Icon size={14} />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PasswordField({ value, onChange, placeholder = "Password" }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <label className="relative block">
+      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+      <input
+        type={visible ? "text" : "password"}
+        value={value}
+        onChange={onChange}
+        required
+        minLength={4}
+        placeholder={placeholder}
+        autoComplete="current-password"
+        className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] py-3 pl-10 pr-10 text-sm outline-none focus:border-brand"
+      />
+      <button type="button" aria-label={visible ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" onClick={() => setVisible((current) => !current)}>
+        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </label>
+  );
+}
+
 export function Login() {
-  const { user, ready, login, register } = useSession();
+  const { user, ready, login, logout, register } = useSession();
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
+  const [role, setRole] = useState("patient");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [registerForm, setRegisterForm] = useState({
     name: "",
     email: "",
+    phone: "",
     password: "",
-    role: "patient",
     preferredLanguage: "en",
   });
-
-  async function signIn(nextEmail, nextPassword) {
-    setLoading(true);
-    setError("");
-    try {
-      const user = await login(nextEmail, nextPassword);
-      navigate(user.role === "clinician" ? "/clinician" : "/patient");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function onSubmit(event) {
-    event.preventDefault();
-    await signIn(email, password);
-  }
-
-  async function onRegister(event) {
-    event.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const user = await register(registerForm);
-      navigate(user.role === "clinician" ? "/clinician" : "/patient");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (ready && user) {
     return <Navigate to={user.role === "clinician" ? "/clinician" : "/patient"} replace />;
   }
 
+  async function onSubmit(event) {
+    event.preventDefault();
+    setError("");
+    if (role === "admin") {
+      setError("Admin sign-in is not available on this screen.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const nextUser = await login(email, password, remember);
+      if (nextUser.role !== role) {
+        logout();
+        setError(role === "clinician" ? "This account is not a healthcare professional." : "This account is not a patient.");
+        return;
+      }
+      navigate(nextUser.role === "clinician" ? "/clinician" : "/patient");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onRegister(event) {
+    event.preventDefault();
+    setError("");
+    if (role === "admin") {
+      setError("Admin registration is not available on this screen.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const nextUser = await register({ ...registerForm, role });
+      navigate(nextUser.role === "clinician" ? "/clinician" : "/patient");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <AuthSplit>
-      <Card className="border-0 shadow-none">
-        <div className="mb-4 grid grid-cols-2 rounded-full bg-mist p-1">
-          <button
-            type="button"
-            className={`rounded-full px-3 py-2 text-sm font-semibold ${mode === "login" ? "bg-white text-navy shadow-sm" : "text-brand"}`}
-            onClick={() => { setMode("login"); setError(""); }}
-          >
-            Sign in
+    <AuthShell>
+      <RoleTabs role={role} onChange={(next) => { setRole(next); setError(""); }} />
+      <h1 className="mt-6 text-center text-3xl font-bold text-navy">{mode === "register" ? "Create Account" : "Welcome Back!"}</h1>
+      <p className="mt-1 text-center text-sm text-slate-500">
+        {mode === "register" ? "Register to start using SIKIKA" : "Login to continue using SIKIKA"}
+      </p>
+
+      {mode === "login" ? (
+        <form className="mt-6 space-y-3" onSubmit={onSubmit}>
+          <label className="relative block">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <input
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              placeholder="Email or Phone Number"
+              autoComplete="username"
+              className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] py-3 pl-10 pr-3 text-sm outline-none focus:border-brand"
+            />
+          </label>
+          <PasswordField value={password} onChange={(event) => setPassword(event.target.value)} />
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-slate-600">
+              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+              Remember me
+            </label>
+            <Link className="font-semibold text-brand" to="/forgot-password">Forgot Password?</Link>
+          </div>
+          {error && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{error}</p>}
+          <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-sm font-semibold text-white disabled:opacity-60">
+            <LogIn size={16} />
+            {loading ? "Signing in…" : "Login"}
           </button>
-          <button
-            type="button"
-            className={`rounded-full px-3 py-2 text-sm font-semibold ${mode === "register" ? "bg-white text-navy shadow-sm" : "text-brand"}`}
-            onClick={() => { setMode("register"); setError(""); }}
-          >
-            Register
-          </button>
-        </div>
-        <h1 className="text-2xl font-bold text-navy">{mode === "register" ? "Create an account" : "Login"}</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          {mode === "register"
-            ? "Create an account to enter SIKIKA."
-            : "Sign in to open your SIKIKA workspace."}
-        </p>
-        {mode === "register" ? (
-          <form className="mt-5 space-y-4" onSubmit={onRegister}>
-            <Field label="Full name">
-              <Input value={registerForm.name} onChange={(event) => setRegisterForm({ ...registerForm, name: event.target.value })} required />
-            </Field>
-            <Field label="Email">
-              <Input type="email" value={registerForm.email} onChange={(event) => setRegisterForm({ ...registerForm, email: event.target.value })} required />
-            </Field>
-            <Field label="Password">
-              <Input type="password" value={registerForm.password} onChange={(event) => setRegisterForm({ ...registerForm, password: event.target.value })} required minLength={4} />
-            </Field>
-            <Field label="I am a">
-              <select
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                value={registerForm.role}
-                onChange={(event) => setRegisterForm({ ...registerForm, role: event.target.value })}
-              >
-                <option value="patient">Patient</option>
-                <option value="clinician">Healthcare professional</option>
-              </select>
-            </Field>
-            {error && <Notice tone="warn">{error}</Notice>}
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Creating account…" : "Register and enter"}
-            </Button>
-          </form>
-        ) : (
-          <>
-        <form className="mt-5 space-y-4" onSubmit={onSubmit}>
-          <Field label="Email">
-            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="username" placeholder="Enter your email" />
-          </Field>
-          <Field label="Password">
-            <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" placeholder="Enter your password" />
-          </Field>
-          {error && <Notice tone="warn">{error}</Notice>}
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Signing in…" : "Sign in"}
-          </Button>
         </form>
-        <p className="mt-4 text-sm">
-          <Link className="font-semibold text-brand" to="/forgot-password">Forgot password</Link>
-        </p>
-        <p className="mt-2 text-sm text-slate-600">
-          New here? <Link className="font-semibold text-brand" to="/register/patient">Create an account</Link>
-        </p>
-          </>
+      ) : (
+        <form className="mt-6 space-y-3" onSubmit={onRegister}>
+          <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" placeholder="Full name" value={registerForm.name} onChange={(event) => setRegisterForm({ ...registerForm, name: event.target.value })} required />
+          <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" type="email" placeholder="Email" value={registerForm.email} onChange={(event) => setRegisterForm({ ...registerForm, email: event.target.value })} required />
+          <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" placeholder="Phone number" value={registerForm.phone} onChange={(event) => setRegisterForm({ ...registerForm, phone: event.target.value })} />
+          <PasswordField value={registerForm.password} onChange={(event) => setRegisterForm({ ...registerForm, password: event.target.value })} placeholder="Password" />
+          {error && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{error}</p>}
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white disabled:opacity-60">
+            {loading ? "Creating account…" : "Register"}
+          </button>
+        </form>
+      )}
+
+      <div className="my-4 flex items-center gap-3 text-xs font-semibold text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" />
+        OR
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+      <div className="space-y-2">
+        <button type="button" className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Google sign-in is not connected.")}>
+          Continue with Google
+        </button>
+        <button type="button" className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-navy" onClick={() => setError("Microsoft sign-in is not connected.")}>
+          Continue with Microsoft
+        </button>
+      </div>
+      <p className="mt-4 text-center text-sm text-slate-600">
+        {mode === "login" ? (
+          <>Don't have an account? <button type="button" className="font-semibold text-brand" onClick={() => { setMode("register"); setError(""); }}>Register Now</button></>
+        ) : (
+          <>Already have an account? <button type="button" className="font-semibold text-brand" onClick={() => { setMode("login"); setError(""); }}>Login</button></>
         )}
-      </Card>
-    </AuthSplit>
+      </p>
+    </AuthShell>
   );
 }
 
 export function Register({ role }) {
   const { register } = useSession();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", password: "", preferredLanguage: "en" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", preferredLanguage: "en" });
   const [error, setError] = useState("");
 
   async function onSubmit(event) {
@@ -175,40 +245,23 @@ export function Register({ role }) {
   }
 
   return (
-    <AuthSplit>
-      <Card className="border-0 shadow-none">
-        <h1 className="text-2xl font-bold text-navy">
-          {role === "clinician" ? "Healthcare professional registration" : "Patient registration"}
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">Create your account, then sign in to open SIKIKA.</p>
-        <form className="mt-4 space-y-4" onSubmit={onSubmit}>
-          <Field label="Full name">
-            <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-          </Field>
-          <Field label="Email">
-            <Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-          </Field>
-          <Field label="Password">
-            <Input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required minLength={4} />
-          </Field>
-          <Field label="Preferred language">
-            <select
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-              value={form.preferredLanguage}
-              onChange={(event) => setForm({ ...form, preferredLanguage: event.target.value })}
-            >
-              <option value="en">English</option>
-              <option value="sw">Kiswahili</option>
-            </select>
-          </Field>
-          {error && <Notice tone="warn">{error}</Notice>}
-          <Button type="submit" className="w-full">Create account</Button>
-        </form>
-        <p className="mt-4 text-sm text-slate-600">
-          Already have an account? <Link className="font-semibold text-brand" to="/login">Login</Link>
-        </p>
-      </Card>
-    </AuthSplit>
+    <AuthShell>
+      <h1 className="text-center text-3xl font-bold text-navy">
+        {role === "clinician" ? "Healthcare Professional" : "Patient Registration"}
+      </h1>
+      <p className="mt-1 text-center text-sm text-slate-500">Create an account to start using SIKIKA</p>
+      <form className="mt-6 space-y-3" onSubmit={onSubmit}>
+        <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" placeholder="Full name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
+        <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" type="email" placeholder="Email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+        <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" placeholder="Phone number" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+        <PasswordField value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+        {error && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{error}</p>}
+        <button type="submit" className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white">Create account</button>
+      </form>
+      <p className="mt-4 text-center text-sm text-slate-600">
+        Already have an account? <Link className="font-semibold text-brand" to="/login">Login</Link>
+      </p>
+    </AuthShell>
   );
 }
 
@@ -216,32 +269,27 @@ export function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   return (
-    <AuthSplit>
-      <Card className="border-0 shadow-none">
-        <h1 className="text-2xl font-bold text-navy">Forgot password</h1>
-        <form
-          className="mt-4 space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setDone(true);
-          }}
-        >
-          <Field label="Email">
-            <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          </Field>
-          <Button type="submit">Request reset</Button>
-        </form>
-        {done && (
-          <div className="mt-4">
-            <Notice tone="warn">
-              This screen does not send email. Sign in with your account, or create a new one.
-            </Notice>
-          </div>
-        )}
-        <p className="mt-4 text-sm">
-          <Link className="font-semibold text-brand" to="/login">Back to login</Link>
+    <AuthShell>
+      <h1 className="text-center text-3xl font-bold text-navy">Forgot Password?</h1>
+      <p className="mt-1 text-center text-sm text-slate-500">Enter the email for your SIKIKA account</p>
+      <form
+        className="mt-6 space-y-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setDone(true);
+        }}
+      >
+        <input className="w-full rounded-xl border border-slate-200 bg-[#f8fbfe] px-3 py-3 text-sm outline-none focus:border-brand" type="email" placeholder="Email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <button type="submit" className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white">Request reset</button>
+      </form>
+      {done && (
+        <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          This screen does not send email. Sign in with your account, or create a new one.
         </p>
-      </Card>
-    </AuthSplit>
+      )}
+      <p className="mt-4 text-center text-sm">
+        <Link className="font-semibold text-brand" to="/login">Back to login</Link>
+      </p>
+    </AuthShell>
   );
 }

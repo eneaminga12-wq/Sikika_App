@@ -48,9 +48,9 @@ export function SessionProvider({ children }) {
     };
   }, [user]);
 
-  async function login(email, password) {
+  async function login(email, password, remember = true) {
     const result = await loginRequest({ email, password });
-    saveSession(result.user);
+    saveSession(remember ? result.user : null);
     setSignedOut(false);
     setUser(result.user);
     return result.user;
