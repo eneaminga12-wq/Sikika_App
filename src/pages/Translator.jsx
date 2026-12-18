@@ -84,7 +84,7 @@ export default function Translator() {
     setSource("demonstration");
     setConfidence(null);
     setEmergency(false);
-    setStatusNote("Sample message loaded for review. This was not read from the camera.");
+    setStatusNote("Sample message. Not from the camera.");
   }
 
   function useManual(event) {
@@ -110,11 +110,8 @@ export default function Translator() {
       <PageHeader
         eyebrow="Healthcare communication"
         title="Healthcare translator"
-        body="Hold one healthcare sign, review the message, then confirm it before it is saved for a healthcare professional."
+        body="Hold one sign, review the message, then confirm it."
       />
-      <Notice>
-        SIKIKA reads 11 healthcare hand signs on this device. It supports a healthcare conversation. It does not replace a sign-language interpreter.
-      </Notice>
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
@@ -192,7 +189,7 @@ export default function Translator() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <h2 className="text-lg font-bold text-navy">Sample messages</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Use a sample to review the workflow. A sample is labelled and is not a camera result.</p>
+          <p className="mt-2 text-sm text-slate-600">Labelled samples. Not camera results.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {SAMPLES.map((id) => (
               <Button key={id} variant="secondary" onClick={() => useSample(id)}>
