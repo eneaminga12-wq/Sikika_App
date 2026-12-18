@@ -138,6 +138,7 @@ export const STRINGS = {
     clinicRoom: "Chumba cha uchunguzi",
     onDevice: "Inafanya kazi kwenye kifaa",
     spokenNow: "Ujumbe kwa daktari",
+    heroIdle: "Subiri ishara ya mgonjwa",
     guideTitle: "Mwongozo wa ishara",
     aboutTitle: "Kuhusu onyesho",
     honest:
@@ -208,6 +209,7 @@ export const STRINGS = {
     clinicRoom: "Consultation room",
     onDevice: "Runs on this device",
     spokenNow: "Message for the doctor",
+    heroIdle: "Waiting for the patient’s sign",
     guideTitle: "Sign guide",
     aboutTitle: "About this demo",
     honest:

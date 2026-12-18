@@ -70,6 +70,10 @@ function renderShell() {
         </div>
         <div class="stage-wrap">
           <div class="stage">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
             <span class="live-dot" id="liveDot"></span>
             <video id="video" playsinline muted autoplay></video>
             <canvas id="overlay"></canvas>
@@ -92,9 +96,9 @@ function renderShell() {
         <div class="panel-head">
           <h2 id="conversationTitle"></h2>
         </div>
-        <div class="spoken-hero">
+        <div class="spoken-hero waiting" id="spokenHero">
           <div class="kicker" id="spokenNow"></div>
-          <div class="line" id="heroLine">—</div>
+          <div class="line" id="heroLine"></div>
         </div>
         <div class="messages" id="messages"></div>
         <div class="chat-foot">
@@ -147,6 +151,7 @@ function renderShell() {
     "clinicRoom",
     "onDevice",
     "spokenNow",
+    "spokenHero",
     "heroLine",
     "aboutTitle",
     "langSw",
@@ -244,8 +249,7 @@ function applyCopy() {
   els.cameraBtn.textContent = state.cameraOn ? c.stopCamera : c.startCamera;
   els.liveDot.textContent = state.cameraOn ? c.cameraLive : c.cameraIdle;
   els.liveDot.classList.toggle("on", state.cameraOn);
-  els.placeholder.textContent = state.cameraOn ? "" : state.cameraError || c.cameraOff;
-  els.placeholder.style.display = state.cameraOn ? "none" : "grid";
+  renderPlaceholder();
 
   els.scriptList.innerHTML = "";
   c.scriptSteps.forEach((step) => {
@@ -327,7 +331,28 @@ function renderSpoken() {
     ? `${c.lastSpoken}: ${state.lastSpoken}`
     : `${c.lastSpoken}: —`;
   els.speakAgain.disabled = !state.lastSpoken;
-  els.heroLine.textContent = state.lastSpoken || "—";
+  els.heroLine.textContent = state.lastSpoken || c.heroIdle;
+  els.spokenHero.classList.toggle("waiting", !state.lastSpoken);
+}
+
+function renderPlaceholder() {
+  const c = copy();
+  if (state.cameraOn) {
+    els.placeholder.style.display = "none";
+    return;
+  }
+  els.placeholder.style.display = "grid";
+  els.placeholder.innerHTML = `<svg class="placeholder-mark" viewBox="0 0 88 88" aria-hidden="true">
+      <circle cx="44" cy="44" r="40" fill="none" stroke="#e8c47a" stroke-width="1.5"/>
+      <path d="M30 58c0-8 4-14 8-14v-16a3 3 0 0 1 6 0v12" fill="#f2c7a4" stroke="#f2c7a4" stroke-width="1"/>
+      <rect x="38" y="22" width="6" height="24" rx="3" fill="#f2c7a4"/>
+      <rect x="45" y="18" width="6" height="28" rx="3" fill="#f2c7a4"/>
+      <rect x="52" y="22" width="6" height="24" rx="3" fill="#f2c7a4"/>
+      <rect x="58" y="28" width="5.5" height="18" rx="2.75" fill="#f2c7a4"/>
+      <ellipse cx="44" cy="56" rx="16" ry="12" fill="#f2c7a4"/>
+      <ellipse cx="30" cy="52" rx="7" ry="4" transform="rotate(-35 30 52)" fill="#f2c7a4"/>
+    </svg><p></p>`;
+  els.placeholder.querySelector("p").textContent = state.cameraError || c.cameraOff;
 }
 
 function renderMessages() {
@@ -442,8 +467,7 @@ async function startCamera() {
     } else {
       state.cameraError = copy().cameraError;
     }
-    els.placeholder.style.display = "grid";
-    els.placeholder.textContent = state.cameraError;
+    renderPlaceholder();
   }
   renderStatus();
   applyCopy();
